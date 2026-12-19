@@ -33,6 +33,9 @@ def main(argv=None) -> int:
     for name, rows in bad:
         print(f"BAD {name}: {rows} rows")
     print(f"checked {n_files} files, {len(bad)} with != 1440 rows")
+    if n_files == 0:
+        print(f"no candle files found under {root}")
+        return 1
     return 1 if bad else 0
 
 

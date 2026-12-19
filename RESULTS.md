@@ -160,8 +160,8 @@ above DVOL, which is built from Deribit's mid prices.
     0.2481 under all six; the delta, gamma, theta, vega, vanna and volga
     means are identical across rules too), because `attribution.step`
     computes it per hour and per option and the hedge never enters it. It
-    comes from third-order terms in the hourly forward and vol moves and from
-    the final step to intrinsic value at expiry, and probably also from
+    probably comes from third-order terms in the hourly forward and vol moves,
+    the final step to intrinsic value at expiry, and
     hour-to-hour jumps in the 1-hour-window SSVI marks, which would inflate
     volga (−0.88) as well. The per-straddle CSV holds only sums over the
     life of each straddle, so the residual with the last hour excluded

@@ -4,7 +4,7 @@ For every Nth design day (dates <= 2025-11-30 only, read through the store) take
 before 08:00 UTC, drop block and combo prints and prints under 2 days to expiry (as ``snapshot.clean`` does), and call
 ``forward.iv_field_discrepancy``: the forward that reproduces Deribit's ``iv`` at the traded coin price, over this
 project's forward for the expiry, minus 1. Each print's forward is then moved with the perp from 08:00 to the print
-time (as ``snapshot.clean`` does) so the comparison is at the print's own time. Writes ``results/design/iv_check.csv``
+time (as ``snapshot.clean`` does) so the comparison is at the print's own time. Writes ``results/design/iv_check_summary.csv``
 (a per-bucket summary, not the per-print table) and prints it.
 """
 
