@@ -59,8 +59,13 @@ def test_greeks_match_finite_differences(kind):
     gamma = (p(F_=F + hF) - 2 * p() + p(F_=F - hF)) / hF**2
     vega = (p(s_=s + hs) - p(s_=s - hs)) / (2 * hs)
     theta = -(p(T_=T + hT) - p(T_=T - hT)) / (2 * hT)
+    vanna = (p(F_=F + hF, s_=s + hs) - p(F_=F + hF, s_=s - hs) - p(F_=F - hF, s_=s + hs)
+             + p(F_=F - hF, s_=s - hs)) / (4 * hF * hs)
+    volga = (p(s_=s + 1e-3) - 2 * p() + p(s_=s - 1e-3)) / 1e-6
     assert float(g["delta"]) == pytest.approx(delta, rel=1e-4)
     assert float(g["gamma"]) == pytest.approx(gamma, rel=1e-4)
     assert float(g["vega"]) == pytest.approx(vega, rel=1e-4)
     assert float(g["theta"]) == pytest.approx(theta, rel=1e-4)
+    assert float(g["vanna"]) == pytest.approx(vanna, rel=1e-4)
+    assert float(g["volga"]) == pytest.approx(volga, rel=1e-4)
     assert float(g["theta"]) < 0

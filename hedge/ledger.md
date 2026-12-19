@@ -68,28 +68,38 @@ kept leg at `e₀` lacks. The fee debit `fee_usd/price` coin shifts delta by `�
 
 ## Attribution identity (`attribution.step`)
 
-One step at a fixed position from `(S₀, F₀, σ₀, t₀)` to `(S₁, F₁, σ₁, t₀+dt)`. Per option, with `ρ₀ = S₀/F₀` the
-coin→USD conversion of the option mark at the start, Black-76 greeks at the start (`Δ, Γ, Θ, V`; Θ is the long's
-`∂C/∂t` per year, negative; V per unit σ), `ΔF = F₁ − F₀`, `Δσ = σ₁ − σ₀`, dt in years:
+One step at a fixed position from `(S₀, F₀, σ₀, t₀)` to `(S₁, F₁, σ₁, t₀+dt)`. Per option, with `ρ = S/F` the
+coin→USD conversion of the option mark, Black-76 greeks at the start (`Δ, Γ, Θ, V, Vanna = ∂²C/∂F∂σ,
+Volga = ∂²C/∂σ²`; Θ is the long's `∂C/∂t` per year, negative; V per unit σ), `ΔF = F₁ − F₀`, `Δσ = σ₁ − σ₀`,
+dt in years. The second-order Taylor value of the USD price is
 
 ```
-delta = Σ qty·ρ₀·Δ·ΔF          gamma = Σ qty·ρ₀·½Γ·ΔF²       theta = Σ qty·ρ₀·Θ·dt      vega = Σ qty·ρ₀·V·Δσ
-residual = Σ qty·[ C₁·ρ₁ − ρ₀·(C₀ + Δ·ΔF + ½Γ·ΔF² + Θ·dt + V·Δσ) ]        (exact revaluation − Taylor value)
-hedge = (coin_balance + perp_contracts/perp_entry)·(S₁ − S₀)
-total = value_usd(end) − value_usd(start)
+Taylor = C₀ + Δ·ΔF + ½Γ·ΔF² + Θ·dt + V·Δσ + Vanna·ΔF·Δσ + ½Volga·Δσ²
+```
+
+(with `ΔF, Δσ ~ ε` and `dt ~ ε²` this is every term of order ≤ 2). Each piece, times `qty·ρ₀`, is a key:
+`delta, gamma, theta, vega, vanna, volga`. Then
+
+```
+carry    = Σ qty·C₀·(ρ₁ − ρ₀)                                  (conversion drift, ≈ C·ρ·b·dt: second order)
+residual = Σ qty·[ C₁·ρ₁ − ρ₀·Taylor − C₀·(ρ₁ − ρ₀) ]         (computed directly)
+         = Σ qty·[ ρ₀·(C₁ − Taylor) + (ρ₁ − ρ₀)·(C₁ − C₀) ]     (both third order)
+hedge    = (coin_balance + perp_contracts/perp_entry)·(S₁ − S₀)
+total    = value_usd(end) − value_usd(start)
 ```
 
 `delta` (the options' first-order term) is its own key; `hedge` is only the perp and coin-balance revaluation,
 both exactly linear in S in USD. For a book hedged at the start of the step with `F = S` they cancel:
-`delta + hedge = hedge_delta·ΔS = 0`. The identity
+`delta + hedge = hedge_delta·ΔS = 0`, so the discrete-hedge error is carried by the second-order terms. The identity
 
 ```
-total = delta + gamma + theta + vega + residual + hedge
+total = delta + gamma + theta + vega + vanna + volga + carry + residual + hedge
 ```
 
-holds exactly in algebra; the test checks it to 1e-9 USD with the residual built from its own formula. The
-residual contains the third-order Taylor remainder, the expiry jump to intrinsic on the last step, and the
-change in the conversion factor `C₁·(ρ₁ − ρ₀)` (zero at basis 0; `≈ C·ρ·b·dt` under a constant basis b).
+holds exactly in algebra and is checked to 1e-9 USD. Because the identity alone cannot catch a wrong greek, a
+scaling test shrinks `ΔS, Δσ` by ε and `dt` by ε² at basis b = 0.08 and checks the residual falls ~1000× per 10×
+in ε (observed ratios 0.97e-3 to 1.00e-3, with Δσ = 0 and Δσ ≠ 0). The residual is then the third-order Taylor
+remainder, plus the jump to intrinsic on a step that reaches expiry.
 
 **Sign convention.** For a short (`qty < 0`): `gamma = qty·½ΓΔF² < 0` and `theta = qty·Θ·dt > 0`. Since the
 Black-76 theta is `Θ = −½ΓF²σ_imp²`, theta for a short is `+½ΓF²σ_imp²·dt`, and the expected sum per step is

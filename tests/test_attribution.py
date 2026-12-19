@@ -12,7 +12,7 @@ from volsurface.ledger import Position, contracts_to_neutralize, hedge_delta, tr
 YEAR_S = 365 * 86400
 T0 = pd.Timestamp("2025-01-01 08:00", tz="UTC")
 EXP = T0 + pd.Timedelta(days=30)
-TERMS = ("delta", "gamma", "theta", "vega", "residual", "hedge")
+TERMS = ("delta", "gamma", "theta", "vega", "vanna", "volga", "carry", "residual", "hedge")
 
 
 def test_attribution_reconciles():
@@ -39,6 +39,38 @@ def test_attribution_reconciles():
     assert out["total"] == pytest.approx(v1 - v0, abs=1e-9)
     assert out["total"] == pytest.approx(sum(out[k] for k in TERMS), abs=1e-9)
     assert out["hedge"] == pytest.approx((0.09 - 12_000.0 / 98_300.0) * (S1 - S0), abs=1e-9)
+
+
+def _scaled_residual(eps, dsig):
+    """Residual of one step with dS ~ eps, dsigma ~ eps, dt ~ eps^2 at basis b = 0.08 (non-zero conversion drift)."""
+    b = 0.08
+    pos = Position(coin_balance=0.05, options=[(Instrument("BTC", EXP, 104_000.0, "C"), -1.5),
+                                               (Instrument("BTC", EXP, 96_000.0, "P"), 0.7)],
+                   perp_contracts=-8_000.0, perp_entry=99_000.0)
+    dt = pd.Timedelta(days=1) * eps**2
+    S0, S1 = 100_000.0, 100_000.0 + 2_000.0 * eps
+
+    def fwd(S, t):
+        return S * math.exp(b * (EXP - t).total_seconds() / YEAR_S)
+
+    def iv0(i):
+        return 0.55 + 0.3 * (i.strike / 1e5 - 1) ** 2
+
+    def iv1(i):
+        return iv0(i) + eps * (dsig if i.kind == "C" else -0.5 * dsig)
+
+    out = step(pos, S0, S1, fwd(S0, T0), fwd(S1, T0 + dt), iv0, iv1, dt, T0)
+    assert out["total"] == pytest.approx(sum(out[k] for k in TERMS), abs=1e-9)
+    return out["residual"]
+
+
+@pytest.mark.parametrize("dsig", [0.0, 0.03])
+def test_residual_is_third_order(dsig):
+    """Each 10x shrink of eps must shrink the residual ~1000x (third order). A missing or wrong first/second-order
+    term (delta, gamma, theta, vega, vanna, volga, carry) would leave a 10x or 100x shrink."""
+    r = [abs(_scaled_residual(eps, dsig)) for eps in (1.0, 0.1, 0.01)]
+    assert r[0] > 0
+    assert r[1] < 3e-3 * r[0] and r[2] < 3e-3 * r[1], r
 
 
 # ---- planted GBM: S0=100k, sigma_imp=0.6, sigma_real=0.4, 30 days, 5-minute hedges, 200 paths ----

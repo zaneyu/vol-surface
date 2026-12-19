@@ -41,19 +41,24 @@ def greeks_usd(F, K, T, sigma, kind):
     - ``gamma``: d2V/dF2
     - ``vega``: dV/dsigma per unit sigma (not per vol point)
     - ``theta``: dV/dt of the long option per year, i.e. -dV/dT (negative for a long option)
+    - ``vanna``: d2V/dF dsigma = -phi(d1)*d2/sigma
+    - ``volga``: d2V/dsigma2 = vega*d1*d2/sigma
     """
     if kind not in ("C", "P"):
         raise ValueError(f"kind must be 'C' or 'P', got {kind!r}")
     F, K, T, sigma = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (F, K, T, sigma)))
-    d1, _ = _d1_d2(F, K, T, sigma)
+    d1, d2 = _d1_d2(F, K, T, sigma)
     pdf = norm.pdf(d1)
     sqT = np.sqrt(T)
     delta = norm.cdf(d1) if kind == "C" else norm.cdf(d1) - 1.0
+    vega = F * pdf * sqT
     return {
         "delta": delta,
         "gamma": pdf / (F * sigma * sqT),
-        "vega": F * pdf * sqT,
+        "vega": vega,
         "theta": -F * pdf * sigma / (2.0 * sqT),
+        "vanna": -pdf * d2 / sigma,
+        "volga": vega * d1 * d2 / sigma,
     }
 
 
