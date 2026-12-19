@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats as sps
 
 import test_design_locked as tdl
 from volsurface import black76, periods
@@ -232,8 +233,9 @@ def test_decide_non_finite_is_undetermined():
 
 
 def test_prereg_power_matched_mde(tmp_path, monkeypatch):
-    """Planted design outputs: the non-overlap t MDE is (t_.95 + t_.80; df 11) * sd / sqrt(12) on the finite design
-    values (348 holdout days -> 12 windows); the bootstrap endpoint keeps power.csv's MDE."""
+    """Planted design outputs: 348 holdout days -> m_calendar 12 windows, scaled by the design finite share
+    (300/305 -> 11, half NaN -> 6); the non-overlap t MDE is (t_.95 + t_.80; df m-1) * sd / sqrt(m) on the finite
+    design values; the bootstrap endpoint keeps power.csv's MDE."""
     monkeypatch.setattr(periods, "REPO_ROOT", tmp_path)
     d = tmp_path / "results" / "design"
     d.mkdir(parents=True)
@@ -243,6 +245,8 @@ def test_prereg_power_matched_mde(tmp_path, monkeypatch):
     y = np.random.default_rng(4).normal(0.1, 0.3, 50)
     rows = [{"at": i, "rule_kind": "interval", "rule_value": 4, "mult": 1.0, "ticks": 1, "status": "ok",
              "pnl_norm": v} for i, v in enumerate(y)]
+    rows += [{"at": 50 + i, "rule_kind": "interval", "rule_value": 4, "mult": 1.0, "ticks": 1, "status": "missing",
+              "pnl_norm": np.nan} for i in range(50)]
     rows += [{"at": i, "rule_kind": "interval", "rule_value": 4, "mult": 2.0, "ticks": 1, "status": "ok",
               "pnl_norm": 99.0} for i in range(5)]
     rows += [{"at": i, "rule_kind": "band", "rule_value": 0.1, "mult": 1.0, "ticks": 1, "status": "ok",
@@ -258,11 +262,18 @@ def test_prereg_power_matched_mde(tmp_path, monkeypatch):
     assert prereg_power.m_holdout(348) == 12 and prereg_power.m_holdout(330) == 11
     assert prereg_power.main() == d / "power_matched.csv"
     pm = pd.read_csv(d / "power_matched.csv").set_index("endpoint")
-    assert pm.at["vrp", "m_holdout"] == 12 and pm.at["vrp", "n_design"] == 300
-    assert pm.at["vrp", "mde_matched"] == pytest.approx(2.6714148 * np.std(x, ddof=1) / math.sqrt(12), rel=1e-6)
+    assert pm.at["vrp", "m_calendar"] == 12 and pm.at["vrp", "n_design"] == 300
+    assert pm.at["vrp", "n_design_days"] == 305 and pm.at["vrp", "m_expected"] == 11  # floor(12 * 300 / 305)
+    assert pm.at["vrp", "mde_matched"] == pytest.approx(
+        (sps.t.ppf(0.95, 10) + sps.t.ppf(0.80, 10)) * np.std(x, ddof=1) / math.sqrt(11), rel=1e-9)
     assert pm.at["vrp", "mde_matched"] == pm.at["vrp", "mde_nonoverlap_t_lower"]
     assert pm.at["vrp", "mde_stationary_bootstrap_lower"] == pytest.approx(0.004)
-    assert pm.at["straddle", "n_design"] == 50 and pm.at["straddle", "mde_matched"] == pytest.approx(0.02)
+    # straddle: 100 design starts for the chosen rule at 1x, 50 ok and 50 missing -> half finite -> m_expected 6
+    assert pm.at["straddle", "n_design"] == 50 and pm.at["straddle", "n_design_days"] == 100
+    assert pm.at["straddle", "design_finite_share"] == pytest.approx(0.5) and pm.at["straddle", "m_expected"] == 6
+    assert pm.at["straddle", "mde_matched"] == pytest.approx(0.02)
     assert pm.at["straddle", "mde_nonoverlap_t_lower"] == pytest.approx(
-        2.6714148 * np.std(y, ddof=1) / math.sqrt(12), rel=1e-6)
+        (2.0150484 + 0.9195438) * np.std(y, ddof=1) / math.sqrt(6), rel=1e-6)  # t.ppf .95/.80, df 5
+    assert prereg_power.m_expected(12, 6, 12) == 6 and prereg_power.m_expected(12, 1, 330) == 2
     assert np.isnan(prereg_power.mde_nonoverlap_t(1.0, 1))
+    assert 2.6714148 * np.std(x, ddof=1) / math.sqrt(12) < pm.at["vrp", "mde_nonoverlap_t_lower"]
