@@ -1,6 +1,7 @@
 """The only reader of downloaded data. Every loader enforces the holdout lock first."""
 
 import os
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -63,3 +64,14 @@ def load_delivery(currency: str, start, end, outcome_end=None) -> pd.DataFrame:
         return df
     d = pd.to_datetime(df["date"], utc=True)
     return df[(d >= _utc(start).normalize()) & (d <= _utc(end).normalize())].reset_index(drop=True)
+
+
+def candle_instruments(currency: str, day) -> list[str]:
+    """Dated-future instruments (no perpetual, no ``_USDC``) that have a candle file for ``day``; lock-checked."""
+    d = _utc(day).normalize()
+    periods.check_access(d, d + pd.Timedelta(days=1) - pd.Timedelta(seconds=1))
+    base = data_root() / periods.split_of(d) / "candles"
+    if not base.is_dir():
+        return []
+    pat = re.compile(rf"^{re.escape(currency)}-\d{{1,2}}[A-Z]{{3}}\d{{2}}$")
+    return sorted(p.name for p in base.iterdir() if pat.match(p.name) and (p / f"{d.date()}.parquet").exists())

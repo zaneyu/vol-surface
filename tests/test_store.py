@@ -53,3 +53,18 @@ def test_unlocked_reads_holdout(unlocked, data_root):
     _write_trades(data_root, "holdout", "2025-12-02", "2025-12-02 09:00")
     df = store.load_trades("BTC", pd.Timestamp("2025-12-02", tz="UTC"), pd.Timestamp("2025-12-03", tz="UTC"))
     assert len(df) == 1
+
+
+def test_candle_instruments_lists_dated_futures_only(data_root):
+    for name in ["BTC-27DEC24", "BTC-PERPETUAL", "BTC_USDC-27DEC24", "BTC_USDC-PERPETUAL", "ETH-27DEC24", "BTC-28MAR25"]:
+        d = data_root / "design" / "candles" / name
+        d.mkdir(parents=True)
+        if name != "BTC-28MAR25":
+            (d / "2024-12-10.parquet").write_bytes(b"")
+    assert store.candle_instruments("BTC", "2024-12-10") == ["BTC-27DEC24"]
+    assert store.candle_instruments("BTC", "2024-12-11") == []
+
+
+def test_candle_instruments_locked(locked):
+    with pytest.raises(HoldoutLocked):
+        store.candle_instruments("BTC", "2026-01-05")
