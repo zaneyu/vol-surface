@@ -36,13 +36,14 @@ def log(msg: str) -> None:
 def _same_ms(fetch_ms: Callable[[int, str], dict], ms: int, count: int) -> list[dict]:
     """All trades of one millisecond, or raise if completeness cannot be shown.
 
-    The ms is read sorted asc and desc. If both windows hold the identical set, the ms has exactly ``count`` trades
-    (with more, the two windows would differ). Any other outcome means trades may be unreachable: raise.
+    The ms is read sorted asc and desc. Complete only if neither response reports has_more and both hold the identical
+    set (has_more guards against a desc order that keeps the same fixed tie-break and returns the same first page).
+    Any other outcome means trades may be unreachable: raise.
     """
-    asc = fetch_ms(ms, "asc")["trades"]
-    desc = fetch_ms(ms, "desc")["trades"]
-    a, d = {t["trade_id"] for t in asc}, {t["trade_id"] for t in desc}
-    if a != d or len(a) >= count + 1:
+    ra, rd = fetch_ms(ms, "asc"), fetch_ms(ms, "desc")
+    asc = ra["trades"]
+    a, d = {t["trade_id"] for t in asc}, {t["trade_id"] for t in rd["trades"]}
+    if ra.get("has_more") or rd.get("has_more") or a != d:
         raise RuntimeError(f"ms {ms} has more than {count} trades (asc/desc union {len(a | d)}); cannot prove complete")
     return asc
 

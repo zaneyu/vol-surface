@@ -63,6 +63,14 @@ def test_paginate_same_ms_unseen_instrument_raises_not_drops():
         list(download.paginate_trades(f, 5000, 6000, fetch_ms=FakeMs(same)))
 
 
+def test_paginate_same_ms_identical_truncated_views_raise():
+    same = _same_ms_trades(1001)
+    first = same[:1000]  # a desc order with the same fixed tie-break: both views are the same first 1000
+    fetch_ms = lambda ms, srt: {"trades": first, "has_more": True}  # noqa: E731
+    with pytest.raises(RuntimeError, match="cannot prove"):
+        list(download.paginate_trades(FakeFetch(same), 5000, 6000, fetch_ms=fetch_ms))
+
+
 def test_paginate_same_ms_without_fallback_raises():
     f = FakeFetch(_same_ms_trades(1000) + [_trade(2000, 5001)])
     with pytest.raises(RuntimeError):
