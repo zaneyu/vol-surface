@@ -52,7 +52,7 @@ def _proxy(edge=0.0005):
 PROXY = _proxy()
 
 
-def test_clean_counts_reasons():  # RF4
+def test_clean_counts_reasons(monkeypatch):  # RF4
     good = _rows(E30, [105_000], dirs=("buy",))
     block = _rows(E30, [110_000], dirs=("buy",), block_trade_id="B1")
     combo = _rows(E30, [110_000], dirs=("buy",), combo_id="C1")
@@ -62,14 +62,25 @@ def test_clean_counts_reasons():  # RF4
     below = _rows(E30, [110_000], dirs=("buy",), kind="P")  # ITM put
     below["price"] = (110_000 - F0) / F0 - 0.001  # below intrinsic
     short = _rows(ES, [105_000], dirs=("buy",))
+    seen = []
+    real = black76.implied_vol
+
+    def spy(p, F, K, T, kind):
+        seen.append(K)
+        return real(p, F, K, T, kind)
+
+    monkeypatch.setattr(snapshot.black76, "implied_vol", spy)
     kept, dropped = snapshot.clean(pd.concat([good, block, combo, at_intrinsic, below, short], ignore_index=True),
                                    _curve())
     assert len(kept) == 1
-    assert dropped == {"block": 1, "combo": 1, "iv_nan": 2, "T_lt_2d": 1}
-    # a valid price carrying Deribit iv = 0 is also excluded as iv_nan
+    assert dropped == {"block": 1, "combo": 1, "iv_field_zero": 1, "iv_nan": 1, "T_lt_2d": 1}
+    assert 90_000 not in seen  # the iv = 0 print never reaches the IV solver
+    # a valid price carrying Deribit iv = 0 is excluded too, and counted in coverage
     q = _rows(E30, [105_000], dirs=("buy",))
     q["iv"] = 0.0
-    assert snapshot.clean(q, _curve())[1] == {"iv_nan": 1}
+    assert snapshot.clean(q, _curve())[1] == {"iv_field_zero": 1}
+    snap = snapshot.build(AT, pd.concat([_rows(E30, STRIKES), q], ignore_index=True), _curve(), CFG, PROXY)
+    assert snap.coverage["iv_field_zero"] == 1 and snap.coverage["usable"]
 
 
 def test_itm_prints_inverted_via_otm_leg():
@@ -80,15 +91,48 @@ def test_itm_prints_inverted_via_otm_leg():
     assert np.allclose(kept["sigma"], 0.6, atol=1e-8)
 
 
-def test_clean_moves_forward_with_index_price():
+def _perp(at=AT, start_min=-120, drift=0.0005):
+    """1-minute perp closes (indexed by candle start, ms) rising `drift` per minute; the candle closing at `at`
+    has close 100,000 (the anchor), so a candle closing m minutes before `at` has close 100,000 * exp(-drift m)."""
+    ms = int(at.timestamp() * 1000)
+    starts = [ms + m * 60_000 for m in range(start_min, 5)]
+    return pd.Series([1e5 * np.exp(drift * ((s + 60_000 - ms) / 60_000)) for s in starts], index=starts)
+
+
+def test_perp_moves_forward_within_window():
+    perp = _perp()
     rows = []
-    for i, S in enumerate([99_000.0, 100_000.0, 101_000.0]):  # last print's index is the reference
-        F = F0 * S / 101_000.0
-        r = _rows(E30, [95_000, 105_000], F=F, minutes_ago=(30 - 10 * i,), index_price=S)
-        rows.append(r)
-    kept, _ = snapshot.clean(pd.concat(rows, ignore_index=True), _curve())
-    assert np.allclose(kept["sigma"], 0.6, atol=1e-8)
-    assert np.allclose(kept["F"], F0 * kept["index_price"] / 101_000.0, rtol=1e-12)
+    for m in (55, 35, 15, 1):  # prints at different minutes, priced off F_i = F0 * perp(t_i) / perp(at)
+        F_i = F0 * np.exp(-0.0005 * m)  # the last candle fully closed by the print closes exactly at it
+        rows.append(_rows(E30, GRID, F=F_i, sigma=_smile, minutes_ago=(m,), index_price=123.0))
+    tr = pd.concat(rows, ignore_index=True)
+    kept, dropped = snapshot.clean(tr, _curve(), perp=perp, at=AT)
+    assert not dropped
+    exp_F = F0 * np.exp(-0.0005 * ((AT.value // 10**6 - kept["timestamp"]) // 60_000))
+    assert np.allclose(kept["F"], exp_F, rtol=1e-12)
+    assert np.allclose(kept["sigma"], [_smile(k) for k in kept["k"]], atol=1e-8)
+    stale, _ = snapshot.clean(tr, _curve(), at=AT)  # without the perp, F is held at the curve's F
+    assert np.max(np.abs(stale["sigma"] - [_smile(k) for k in stale["k"]])) > 1e-3
+    snap = snapshot.build(AT, tr, _curve(), CFG, PROXY, perp=perp, models=("ssvi",))
+    assert snapshot.score_oos(snap, tr, _curve(), perp=perp, at_next=AT)["ssvi"] < 1e-3
+
+
+def test_no_perp_candle_before_print_is_dropped_and_counted():
+    perp = _perp(start_min=-20)
+    tr = pd.concat([_rows(E30, [105_000], minutes_ago=(45,)), _rows(E30, [105_000], minutes_ago=(10,))])
+    kept, dropped = snapshot.clean(tr, _curve(), perp=perp, at=AT)
+    assert len(kept) == 2 and dropped == {"no_perp": 2}
+
+
+def test_index_price_does_not_change_snapshot():
+    tr = _rows(E30, GRID, sigma=_smile, minutes_ago=(50, 20))
+    a = snapshot.build(AT, tr, _curve(), CFG, PROXY, perp=_perp())
+    tr2 = tr.copy()
+    tr2["index_price"] = np.random.default_rng(0).uniform(50_000, 150_000, len(tr2))
+    b = snapshot.build(AT, tr2, _curve(), CFG, PROXY, perp=_perp())
+    for x, y in zip(a.slices, b.slices, strict=True):
+        assert np.array_equal(x.k, y.k) and np.array_equal(x.w, y.w) and np.array_equal(x.weight, y.weight)
+    assert a.fits["ssvi"] == b.fits["ssvi"]
 
 
 def test_filters_drop_wide_k_and_short_T():
@@ -149,6 +193,16 @@ def test_direction_aware_equalizes_side_weight():
     cfg = snapshot.SnapshotCfg(1, 20.0, False)
     buy, sell = _side_weights(snapshot.build(AT, tr, _curve(), cfg, PROXY), 105_000)
     assert buy == pytest.approx(3 * sell, rel=1e-9)
+
+
+def test_direction_aware_respects_weight_cap():
+    lone = _rows(E30, [105_000], dirs=("sell",))
+    many = _rows(E30, [105_000], dirs=("buy",) * 20)
+    tr = pd.concat([_rows(E30, [K for K in STRIKES if K != 105_000]), many, lone], ignore_index=True)
+    snap = snapshot.build(AT, tr, _curve(), snapshot.SnapshotCfg(1, 5.0, True), PROXY)
+    assert snap.prints["weight"].max() <= 5.0 + 1e-12
+    buy, sell = _side_weights(snap, 105_000)
+    assert buy == pytest.approx(sell, rel=1e-12)
 
 
 def test_one_sided_strike_shifted_by_proxy():
@@ -222,6 +276,14 @@ def test_forward_sensitivity_planted():
     tr = _rows(E30, STRIKES)
     bump = 0.01
     tab = snapshot.forward_sensitivity(AT, tr, CFG, bump=bump, curve=_curve(), proxy=PROXY)
+    # with no proxy given, the default proxy is built only from prints at or before `at`
+    tr1 = pd.concat([tr, _rows(E30, [115_000], dirs=("buy",))], ignore_index=True)  # one-sided: uses the proxy
+    tr1["mark_price"] = tr1["price"] - np.where(tr1["direction"] == "buy", 1.0, -1.0) * 0.0005
+    later = _rows(E30, STRIKES, at=AT + pd.Timedelta(hours=2), minutes_ago=(10, 20, 30))  # outnumber tr1
+    later["mark_price"] = later["price"] - np.where(later["direction"] == "buy", 1.0, -1.0) * 0.01
+    t0 = snapshot.forward_sensitivity(AT, tr1, CFG, bump=bump, curve=_curve())
+    t1 = snapshot.forward_sensitivity(AT, pd.concat([tr1, later], ignore_index=True), CFG, bump=bump, curve=_curve())
+    pd.testing.assert_frame_equal(t0, t1)
     assert set(tab["expiry"]) == {E30}
     assert (tab.loc[tab["m_hi"] <= 0, "iv_per_pct"] > 0).all()  # puts: higher F, higher IV
     assert (tab.loc[tab["m_lo"] >= 0, "iv_per_pct"] < 0).all()  # calls: higher F, lower IV
@@ -243,3 +305,19 @@ def test_candidates_yaml():
     assert len(c) == 12
     assert {x.window_h for x in c} == {1, 3, 6} and {x.weight_cap for x in c} == {5.0, 20.0}
     assert {x.direction_aware for x in c} == {True, False}
+
+
+def test_load_perp_matches_curve_at_anchor(tmp_path, monkeypatch):
+    monkeypatch.setenv("VOLSURFACE_DATA", str(tmp_path))
+    ms = int(AT.timestamp() * 1000)
+    d = tmp_path / "design" / "candles" / "BTC-PERPETUAL"
+    d.mkdir(parents=True)
+    rows = [(ms - 120_000, 99_000.0), (ms - 60_000, 100_000.0), (ms, 555.0)]
+    df = pd.DataFrame(rows, columns=["timestamp", "close"])
+    for c in ("open", "high", "low"):
+        df[c] = df["close"]
+    df.to_parquet(d / "2025-03-03.parquet")
+    perp = snapshot.load_perp("BTC", AT - pd.Timedelta(hours=2), AT)
+    # the candle starting at `at` is not closed by `at`: the anchor is the one curve_at uses (100,000)
+    assert list(snapshot.perp_at(perp, [ms, ms - 1, ms - 60_000])) == [100_000.0, 99_000.0, 99_000.0]
+    assert np.isnan(snapshot.perp_at(perp, [ms - 60_001])[0])

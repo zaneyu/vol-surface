@@ -7,15 +7,16 @@ Pipeline for one hour ``at`` (``build``):
    inverted on the OTM leg only (calls for K >= F, puts for K < F): an ITM print is converted to its OTM leg by
    inverse put-call parity in coin, c - p = (F - K) / F, and that price is inverted. A converted price <= 0 (a print
    at or below intrinsic) inverts to NaN and is dropped as ``iv_nan``, as is a print whose Deribit ``iv`` field is
-   <= 0. Each print's forward is the curve's F for its expiry moved with the index: F_i = F(expiry) * S_i / S_ref,
-   where S_i is the print's ``index_price`` and S_ref that of the latest print (sticky moneyness inside the window;
-   F_i = F(expiry) when ``index_price`` is absent).
+   <= 0 (counted as ``iv_field_zero``, before the solver). Each print's forward moves with the perp inside the
+   window: F_i = F(expiry) * perp(t_i) / perp(at), perp(t) being the close of the last 1-minute perp candle fully
+   closed by t (the anchor perp(at) is the one ``forward.curve_at`` uses). ``index_price`` is never used. Without a
+   perp series F_i = F(expiry).
 3. Per expiry: T(at) >= 2 days; sigma_ATM interpolated to k = 0 from the nearest strike on each side of F;
    |k| <= 3 sigma_ATM sqrt(T); with ``direction_aware``, one-sided strikes are shifted toward mid by the signed
    spread proxy for their bucket and re-inverted; then >= 5 distinct strikes with at least one on each side of F.
 4. Weights: coin vega x recency (half-life ``window_h`` hours), divided by their median and capped at
-   ``weight_cap``. With ``direction_aware``, at a strike traded on both sides the buy and sell prints are rescaled
-   to equal total weight (the strike total is kept).
+   ``weight_cap``. With ``direction_aware``, at a strike traded on both sides the heavier side is scaled down to the
+   lighter side's total weight, so both sides weigh the same and no weight exceeds the cap.
 5. Fits: raw SVI, spline and SABR (beta = 1) per expiry, SSVI jointly. A failure is recorded in
    ``coverage["fit_failures"]`` and never raised; ``fits`` keeps only models with at least one success.
 
@@ -35,7 +36,7 @@ import pandas as pd
 import yaml
 from scipy.stats import norm
 
-from volsurface import black76, costs, forward, sabr, spline, ssvi, svi
+from volsurface import black76, costs, forward, sabr, spline, ssvi, store, svi
 
 YEAR_S = 365 * 86400
 MIN_T = 2 / 365
@@ -109,23 +110,51 @@ def _otm_iv(price, F, K, T, kind) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return sig, otm, px
 
 
-def _trade_forwards(t: pd.DataFrame, curve) -> np.ndarray:
+def perp_series(candles: pd.DataFrame) -> pd.Series:
+    """1-minute perp closes indexed by candle start (ms), from a ``store.load_candles`` frame."""
+    if candles is None or candles.empty:
+        return pd.Series(dtype=float)
+    c = candles.sort_values("timestamp")
+    return pd.Series(c["close"].to_numpy(dtype=float), index=c["timestamp"].to_numpy(dtype=np.int64))
+
+
+def load_perp(currency: str, start, end) -> pd.Series:
+    """Perp closes for [start, end] through ``store.load_candles`` (holdout lock applies)."""
+    return perp_series(store.load_candles(f"{currency}-PERPETUAL", _utc(start), _utc(end)))
+
+
+def perp_at(perp: pd.Series, t_ms) -> np.ndarray:
+    """Close of the last candle fully closed by each t (start + 60 s <= t), as ``forward.curve_at``; NaN if none."""
+    t = np.atleast_1d(np.asarray(t_ms, dtype=np.int64))
+    if perp is None or perp.empty:
+        return np.full(t.shape, np.nan)
+    ends = perp.index.to_numpy(dtype=np.int64) + 60_000
+    i = np.searchsorted(ends, t, side="right") - 1
+    v = perp.to_numpy(dtype=float)
+    return np.where(i >= 0, v[np.clip(i, 0, None)], np.nan)
+
+
+def _trade_forwards(t: pd.DataFrame, curve, perp, at) -> np.ndarray:
+    """F_i = F(expiry) * perp(t_i) / perp(at); F(expiry) when no perp series is given."""
     F = t["expiry"].map({e: float(curve(e)[0]) for e in t["expiry"].unique()}).to_numpy(dtype=float)
-    if "index_price" in t.columns:
-        idx = t["index_price"].to_numpy(dtype=float)
-        ref = idx[int(np.argmax(t["timestamp"].to_numpy()))]
-        if np.isfinite(ref) and ref > 0:
-            F = F * np.where(np.isfinite(idx) & (idx > 0), idx / ref, 1.0)
-    return F
+    if perp is None:
+        return F
+    ref = perp_at(perp, int(_utc(at).timestamp() * 1000))[0]
+    return F * perp_at(perp, t["timestamp"].to_numpy()) / ref
 
 
-def clean(trades: pd.DataFrame, curve) -> tuple[pd.DataFrame, Counter]:
+def clean(trades: pd.DataFrame, curve, perp: pd.Series | None = None, at=None) -> tuple[pd.DataFrame, Counter]:
     """Drop unusable prints and invert IV on the OTM leg; returns (kept, Counter of drop reasons).
 
-    ``curve`` is ``expiry -> (F, source)`` (needed to invert). Reasons, first match wins: ``block``, ``combo``,
-    ``T_lt_2d`` (T at the trade < 2 days), ``iv_nan``. Kept rows gain ``T_trade``, ``F``, ``k``, ``otm_kind``,
-    ``price_otm``, ``sigma`` and ``side`` (+1 taker buy, -1 taker sell); the original index is kept.
+    ``curve`` is ``expiry -> (F, source)`` (needed to invert). ``perp`` (see :func:`perp_series`) moves each print's
+    forward with the perp, anchored at ``at`` (required with ``perp``). Reasons, first match wins: ``block``,
+    ``combo``, ``T_lt_2d`` (T at the trade < 2 days), ``iv_field_zero`` (Deribit ``iv`` <= 0; never sent to the
+    solver), ``no_perp`` (no perp candle closed by the print, or none by ``at``), ``iv_nan``. Kept rows gain
+    ``T_trade``, ``F``, ``k``, ``otm_kind``, ``price_otm``, ``sigma`` and ``side`` (+1 taker buy, -1 taker sell);
+    the original index is kept.
     """
+    if perp is not None and at is None:
+        raise ValueError("clean: `at` is required with `perp`")
     dropped: Counter = Counter()
     if trades is None or trades.empty:
         return pd.DataFrame(), dropped
@@ -138,13 +167,16 @@ def clean(trades: pd.DataFrame, curve) -> tuple[pd.DataFrame, Counter]:
     ts = pd.to_datetime(t["timestamp"], unit="ms", utc=True)
     T = ((t["expiry"] - ts).dt.total_seconds() / YEAR_S).to_numpy(dtype=float)
     reason[(reason == "") & (T < MIN_T)] = "T_lt_2d"
+    if "iv" in t.columns:
+        reason[(reason == "") & (t["iv"] <= 0).to_numpy()] = "iv_field_zero"
+    F = np.full(n, np.nan)
+    if (reason == "").any():
+        F[reason == ""] = _trade_forwards(t[reason == ""], curve, perp, at)
+    reason[(reason == "") & ~(np.isfinite(F) & (F > 0))] = "no_perp" if perp is not None else "iv_nan"
     ok = reason == ""
     sub = t[ok]
-    F = _trade_forwards(sub, curve) if len(sub) else np.array([])
-    sig, otm, px = _otm_iv(sub["price"], F, sub["strike"], T[ok], sub["opt_kind"])
+    sig, otm, px = _otm_iv(sub["price"], F[ok], sub["strike"], T[ok], sub["opt_kind"])
     bad = ~np.isfinite(sig)
-    if "iv" in sub.columns:
-        bad |= (sub["iv"] <= 0).to_numpy()
     r_ok = reason[ok]
     r_ok[bad] = "iv_nan"
     reason[ok] = r_ok
@@ -152,7 +184,7 @@ def clean(trades: pd.DataFrame, curve) -> tuple[pd.DataFrame, Counter]:
     keep = ~bad
     kept = sub[keep].copy()
     kept["T_trade"] = T[ok][keep]
-    kept["F"] = F[keep]
+    kept["F"] = F[ok][keep]
     kept["k"] = np.log(kept["strike"].to_numpy(dtype=float) / kept["F"].to_numpy())
     kept["otm_kind"] = otm[keep]
     kept["price_otm"] = px[keep]
@@ -208,10 +240,10 @@ def _weights(g: pd.DataFrame, at: pd.Timestamp, cfg: SnapshotCfg) -> np.ndarray:
         for K in np.unique(strike):
             m = strike == K
             b, s = m & (side > 0), m & (side < 0)
-            if b.any() and s.any():
-                half = 0.5 * w[m].sum()
-                w[b] *= half / w[b].sum()
-                w[s] *= half / w[s].sum()
+            if b.any() and s.any():  # scale the heavier side down to the lighter: equal totals, cap kept
+                low = min(w[b].sum(), w[s].sum())
+                w[b] *= low / w[b].sum()
+                w[s] *= low / w[s].sum()
     return w
 
 
@@ -288,26 +320,30 @@ def _fit(snap: Snapshot, models, cov) -> None:
     snap.fits = {m: snap.fits[m] for m in MODELS if m in snap.fits}
 
 
-def build(at, trades: pd.DataFrame, curve, cfg: SnapshotCfg, proxy, models=MODELS) -> Snapshot:
+def build(at, trades: pd.DataFrame, curve, cfg: SnapshotCfg, proxy, models=MODELS, perp=None) -> Snapshot:
     """Snapshot at ``at`` from prints in (at - window_h, at]; never raises on bad data (see module docstring).
 
     ``proxy`` is a ``costs.spread_proxy`` table (None: one-sided strikes are left unshifted). ``models`` restricts
-    the fitted models (all four by default). ``coverage`` holds: ``usable``, ``expiries_seen``, ``expiries_kept``,
-    ``strikes_kept``, ``n_prints``, ``one_sided_adjusted`` (prints shifted), ``one_sided_unadjusted`` (one-sided
+    the fitted models (all four by default). ``perp`` is the perp close series (:func:`perp_series`, covering the
+    window up to ``at``) that moves each print's forward; None holds F at the curve's value. ``coverage`` holds: ``usable``, ``expiries_seen``, ``expiries_kept``,
+    ``strikes_kept``, ``n_prints``, ``iv_field_zero`` (prints dropped for Deribit ``iv`` <= 0, also in ``dropped``),
+    ``one_sided_adjusted`` (prints shifted), ``one_sided_unadjusted`` (one-sided
     prints left unshifted because ``proxy`` is None or empty), ``dropped`` (print-level reasons:
     clean's plus ``wide_k`` and ``iv_nan_after_shift``), ``expiry_reasons`` (expiry -> ``T_lt_2d`` /
     ``one_side_of_F`` / ``lt_5_strikes``) and ``fit_failures`` (model -> expiry or ``"all"`` -> message).
     """
     at = _utc(at)
     cov = {"usable": False, "expiries_seen": 0, "expiries_kept": 0, "strikes_kept": 0, "n_prints": 0,
+           "iv_field_zero": 0,
            "one_sided_adjusted": 0, "one_sided_unadjusted": 0, "dropped": Counter(), "expiry_reasons": {}, "fit_failures": {}}
     snap = Snapshot(at=at, coverage=cov)
     if trades is None or trades.empty:
         return snap
     hi = int(at.timestamp() * 1000)
     win = trades[(trades["timestamp"] > hi - cfg.window_h * 3_600_000) & (trades["timestamp"] <= hi)]
-    kept, dropped = clean(win, curve)
+    kept, dropped = clean(win, curve, perp, at)
     cov["dropped"].update(dropped)
+    cov["iv_field_zero"] = dropped["iv_field_zero"]
     if kept.empty:
         return snap
     parts = []
@@ -384,25 +420,28 @@ def _in_range(snap: Snapshot, kept: pd.DataFrame) -> pd.DataFrame:
     return p[np.abs(p["k"]) <= lim].reset_index(drop=True)
 
 
-def score_oos(snap_t: Snapshot, trades_next: pd.DataFrame, curve_next) -> dict[str, float]:
+def score_oos(snap_t: Snapshot, trades_next: pd.DataFrame, curve_next, perp=None, at_next=None) -> dict[str, float]:
     """IV RMSE per model of the t+1 prints (cleaned, as given) against the frozen ``snap_t`` surface.
 
-    k is recomputed against ``curve_next``; only expiries fitted at t and |k| <= 3 sigma_ATM sqrt(T) (sigma_ATM, T
+    k is recomputed against ``curve_next`` (built at ``at_next``, default ``snap_t.at`` + 1 h; with ``perp`` each
+    print's F moves with the perp anchored at ``at_next``); only expiries fitted at t and |k| <= 3 sigma_ATM sqrt(T) (sigma_ATM, T
     from ``snap_t``) are scored. Raw prints are the target (no one-sided shift). Empty dict if nothing to score.
     """
     if not snap_t.fits:
         return {}
-    kept, _ = clean(trades_next, curve_next)
+    at_next = snap_t.at + pd.Timedelta(hours=1) if at_next is None else _utc(at_next)
+    kept, _ = clean(trades_next, curve_next, perp, at_next)
     p = _in_range(snap_t, kept)
     return _rmse(snap_t, p, p["sigma"].to_numpy()) if len(p) else {}
 
 
-def mark_iv_rmse(snap: Snapshot, trades: pd.DataFrame) -> dict[str, float]:
+def mark_iv_rmse(snap: Snapshot, trades: pd.DataFrame, perp=None) -> dict[str, float]:
     """IV RMSE per model against IVs inverted from ``mark_price`` with the snapshot's forwards (OTM leg, per-print F
-    as in ``clean``). Prints failing ``clean`` or with a non-invertible mark are skipped. Empty dict if none."""
+    as in ``clean``, anchored at ``snap.at``). Prints failing ``clean`` or with a non-invertible mark are skipped.
+    Empty dict if none."""
     if not snap.fits or trades is None or trades.empty:
         return {}
-    kept, _ = clean(trades, lambda e: (snap.forwards.get(pd.Timestamp(e), float("nan")), ""))
+    kept, _ = clean(trades, lambda e: (snap.forwards.get(pd.Timestamp(e), float("nan")), ""), perp, snap.at)
     p = _in_range(snap, kept)
     if p.empty:
         return {}
@@ -416,22 +455,26 @@ def _scaled(curve, f: float):
 
 
 def forward_sensitivity(at, trades: pd.DataFrame, cfg: SnapshotCfg, bump: float = 0.01, curve=None,
-                        proxy=None) -> pd.DataFrame:
+                        proxy=None, perp=None) -> pd.DataFrame:
     """IV shift per 1% forward error, per expiry and signed moneyness bucket k / (sigma_ATM sqrt T).
 
     Rebuilds the snapshot (SSVI only) with every F scaled by 1 + bump and 1 - bump. ``iv_per_pct`` is the mean over
     prints of (sigma_up - sigma_down) / (2 bump * 100) for the market IV; ``ssvi_per_pct`` the same for the SSVI
     IV at the print's strike (k against each build's own F), NaN if either SSVI fit failed. Buckets use the base
-    build's k and sigma_ATM; a print is counted only if all three builds keep it. ``curve`` defaults to
-    :func:`curve_for` and ``proxy`` to ``costs.spread_proxy`` over the window.
+    build's k and sigma_ATM; a print is counted only if all three builds keep it. With ``curve`` None the curve
+    comes from :func:`curve_for` and ``perp`` from :func:`load_perp` over the window; ``proxy`` defaults to
+    ``costs.spread_proxy`` over the given prints at or before ``at``.
     """
     at = _utc(at)
     trades = trades.reset_index(drop=True)
     if curve is None:
-        curve = curve_for(at, str(trades["instrument_name"].iloc[0]).split("-")[0])
+        cur = str(trades["instrument_name"].iloc[0]).split("-")[0]
+        curve = curve_for(at, cur)
+        if perp is None:
+            perp = load_perp(cur, at - pd.Timedelta(hours=cfg.window_h + 1), at)
     if proxy is None:
-        proxy = costs.spread_proxy(forward._parsed(trades), curve)
-    b = {name: build(at, trades, c, cfg, proxy, models=("ssvi",))
+        proxy = costs.spread_proxy(forward._parsed(trades[trades["timestamp"] <= int(at.timestamp() * 1000)]), curve)
+    b = {name: build(at, trades, c, cfg, proxy, models=("ssvi",), perp=perp)
          for name, c in (("base", curve), ("up", _scaled(curve, 1 + bump)), ("dn", _scaled(curve, 1 - bump)))}
     cols = ["expiry", "T_days", "m_lo", "m_hi", "n", "iv_per_pct", "ssvi_per_pct"]
     if any(s.prints.empty for s in b.values()):
