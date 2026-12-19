@@ -157,7 +157,8 @@ def test_run_on_planted_constant_vol_market_has_small_pnl(monkeypatch):
         norms.append(r.pnl_norm)
     norms = np.array(norms)
     assert abs(norms.mean()) < 0.05
-    assert norms.std() < 0.3  # hourly hedging: the per-path error is a fraction of the premium
+    # hourly hedging error: baseline sd ~0.040; a hedge delta missing the coin-premium term gives sd ~0.138
+    assert norms.std() < 0.08
 
 
 def test_run_short_straddle_loses_when_realized_exceeds_implied(monkeypatch):
@@ -204,6 +205,13 @@ def test_stale_iv_hour_holds_previous_iv(monkeypatch):
 
     r = straddle.run(AT, ("interval", 1), 0.0, snaps, m.curves, None, market=m)
     assert r.stale_iv_hours == 2
+
+
+def test_run_records_non_finite_premium_as_missing(monkeypatch):
+    m = PlantedMarket(0)
+    monkeypatch.setattr(straddle, "_ssvi_sigma", lambda *a: float("nan"))
+    r = _run(m)
+    assert isinstance(r, straddle.Missing) and r.reason == "bad_premium"
 
 
 def test_run_records_missing_day_with_reason():

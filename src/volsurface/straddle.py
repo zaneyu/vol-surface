@@ -97,7 +97,7 @@ class Entry:
 @dataclass(frozen=True)
 class Missing:
     """A start with no straddle, and why (``no_ssvi_at_entry``, ``no_expiry_21_35d``, ``no_curve_at_entry``,
-    ``no_spot``, ``no_delivery_price``, ``zero_premium``)."""
+    ``no_spot``, ``no_delivery_price``, ``bad_premium`` (non-finite or <= 0, e.g. a non-finite SSVI vol at entry))."""
 
     at: pd.Timestamp
     reason: str
@@ -291,8 +291,8 @@ def run(at, rule, mult: float, snapshots: Callable[[pd.Timestamp], Snapshot],
     frames = [f for f in (pre, post) if f is not None and len(f)]
     trades = pd.concat(frames, ignore_index=True) if frames else None
     e = entry(at, snap0, curve0, proxy_df, mult, expiry=expiry, trades=trades, currency=currency)
-    if e.premium_coin <= 0:
-        return Missing(at, "zero_premium")
+    if not (np.isfinite(e.premium_coin) and e.premium_coin > 0):
+        return Missing(at, "bad_premium")
 
     S0 = float(spot[0])
     cs = costs.perp_contract_usd(currency)
