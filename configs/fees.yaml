@@ -1,0 +1,37 @@
+# Deribit fee schedule, Standard tier (no VIP discount), taker side, BTC/ETH inverse products.
+# Rates are fractions (0.0003 = 3 bps). Pick the last entry with effective_from <= date.
+# Verified 2026-12-18 by scraping https://www.deribit.com/kb/fees (redirects to
+# https://support.deribit.com/hc/en-us/articles/25944746248989-Fees) and the Wayback Machine snapshots of that
+# article (snapshots exist at 2025-04-15, 04-30, 07-14, 09-06, 11-14, 2026-09-15, 10-22, 11-13, 11-29, 12-12;
+# none earlier than 2025-04-15 was archived).
+#
+# option_taker / option_cap: "0.03% of the underlying (0.0003 BTC) per option contract ... capped at 12.5% of the
+#   option's price", unchanged across every snapshot.
+# delivery_rate / delivery_cap: "BTC/ETH Options 0.015% - this fee can never be higher than 12.5% of the option's
+#   value", unchanged across every snapshot. BTC/ETH Daily Options (non-Friday expiries) are exempt (0%); the
+#   caller must skip delivery_fee_coin for those.
+# perp_taker: BTC/ETH Futures & Perpetual taker. 0.05% in every snapshot 2025-04-15..2025-11-14 ("BTC Futures &
+#   Perpetual 0.00% 0.05%", later "Standard ... 0 / 5"). The 2026-09-15 snapshot lists 3.5 bps as the "upcoming"
+#   Standard fee; the 2026-10-22 snapshot lists it as "current". The exact switch date is not published in any
+#   snapshot, so effective_from is the first snapshot that shows it as current (the conservative, higher-cost
+#   choice: the true date lies in 2026-09-15..2026-10-22). Matches get_instrument checked 2026-12-18.
+# The 0.05% rate before 2025-04-15 (Dec 2024 - Apr 2025) is NOT confirmed by any archived page; it is carried back
+#   from the earliest snapshot. confirmed_from records the earliest date with direct evidence.
+- effective_from: 2024-12-01
+  confirmed_from: 2025-04-15
+  option_taker: 0.0003
+  option_cap: 0.125
+  delivery_rate: 0.00015
+  delivery_cap: 0.125
+  perp_taker: 0.0005
+  source_url: https://web.archive.org/web/20251114154216/https://support.deribit.com/hc/en-us/articles/25944746248989-Fees
+  checked: 2026-12-18
+- effective_from: 2026-10-22
+  confirmed_from: 2026-10-22
+  option_taker: 0.0003
+  option_cap: 0.125
+  delivery_rate: 0.00015
+  delivery_cap: 0.125
+  perp_taker: 0.00035
+  source_url: https://www.deribit.com/kb/fees
+  checked: 2026-12-18
