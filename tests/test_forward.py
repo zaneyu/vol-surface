@@ -153,3 +153,32 @@ def test_curve_at_builds_from_store_without_lookahead(data):
 def test_curve_at_locked(locked):
     with pytest.raises(Exception, match="holdout"):
         forward.curve_at(pd.Timestamp("2026-01-05 08:00", tz="UTC"), "BTC")
+
+
+def test_curve_min_node_T_excludes_near_expiry_basis():
+    at = AT + pd.Timedelta(hours=12)
+    near = pd.Timestamp("2025-03-04 08:00", tz="UTC")  # T = 0.5 day; its basis ln(F/S)/T is huge
+    f_near, f2 = 100_500.0, 102_000.0
+    default = forward.forward_curve(at, {near: f_near, E2: f2}, S, {})
+    clipped = forward.forward_curve(at, {near: f_near, E2: f2}, S, {}, min_node_T=1 / 365)
+    b_near, b2 = np.log(f_near / S) / _T(near, at), np.log(f2 / S) / _T(E2, at)
+    # default behaviour unchanged: the near node is used, so the basis at E3 lies between b2 and b_near
+    assert b2 < np.log(default(E3)[0] / S) / _T(E3, at) < b_near
+    # with the near node excluded, interpolation uses only E2: flat at E2's basis
+    assert np.log(clipped(E3)[0] / S) / _T(E3, at) == pytest.approx(b2, rel=1e-12)
+    # the excluded expiry's own future is still returned directly
+    assert clipped(near) == (f_near, "future")
+
+
+def test_curve_at_passes_min_node_T(data, monkeypatch):
+    at = pd.Timestamp("2025-03-03 08:00", tz="UTC")
+    ms = int(at.timestamp() * 1000)
+    _write_candles(data, "design", "BTC-PERPETUAL", "2025-03-03", [(ms - 60_000, 100_000.0)])
+    _write_candles(data, "design", "BTC-4MAR25", "2025-03-03", [(ms - 60_000, 100_400.0)])  # T = 1 day
+    _write_candles(data, "design", "BTC-28MAR25", "2025-03-03", [(ms - 60_000, 100_700.0)])
+    keep = forward.curve_at(at, "BTC")
+    drop = forward.curve_at(at, "BTC", min_node_T=1.5 / 365)
+    mid = pd.Timestamp("2025-03-14 08:00", tz="UTC")
+    b1 = np.log(100_700.0 / 100_000.0) / _T(E1)
+    assert np.log(keep(mid)[0] / 100_000.0) / _T(mid) > b1 * 1.5  # pulled up by the 1-day node
+    assert np.log(drop(mid)[0] / 100_000.0) / _T(mid) == pytest.approx(b1, rel=1e-12)

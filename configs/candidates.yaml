@@ -1,0 +1,5 @@
+# Snapshot construction candidates (Task 10). Frozen before any design-period selection; the chosen
+# configuration is picked on the design period only (rolling-origin, Task 16) and recorded in PREREGISTRATION.md.
+window_h: [1, 3, 6]          # trailing trade window, hours
+weight_cap: [5, 20]          # cap on vega x recency weights, as a multiple of their median
+direction_aware: [true, false]  # equal buy/sell weight at two-sided strikes; one-sided strikes shifted toward mid

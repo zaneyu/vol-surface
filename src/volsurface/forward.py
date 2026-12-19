@@ -80,14 +80,17 @@ def parity_forward(trades: pd.DataFrame, expiry, at: pd.Timestamp, window_s=60, 
     return float(np.median(ests))
 
 
-def forward_curve(at, future_px: dict, perp_px: float, parity: dict) -> Callable[[pd.Timestamp], tuple[float, str]]:
+def forward_curve(at, future_px: dict, perp_px: float, parity: dict,
+                  min_node_T: float = 0.0) -> Callable[[pd.Timestamp], tuple[float, str]]:
     """Return ``curve(expiry) -> (F, source)`` with source in {"future", "parity", "interp"}.
 
     Source priority: a dated future with the same expiry *date* (any settlement period) > parity (same date) > interp.
     Interpolation is on the annualized log-basis b(T) = ln(F / perp) / T, linear in T over all future/parity nodes
     (future wins where both exist) and F = perp * exp(b(T) * T). Log-basis / T is undefined at T = 0, so b(0) is
     defined as the first (nearest) node's basis: b is flat from 0 to the first node and flat beyond the last node.
-    With no nodes, F = perp. Nodes at or before ``at`` are ignored.
+    With no nodes, F = perp. Nodes at or before ``at`` are ignored, and so are nodes with T < ``min_node_T`` (years)
+    as interpolation nodes: near expiry ln(F/S)/T blows up and would set b(0). An excluded expiry's own future or
+    parity price is still returned for that expiry itself.
     """
     at = _utc(at)
     fut = {_utc(k).normalize(): float(v) for k, v in future_px.items()}
@@ -95,7 +98,7 @@ def forward_curve(at, future_px: dict, perp_px: float, parity: dict) -> Callable
     nodes: dict[pd.Timestamp, tuple[float, float]] = {}  # date -> (T, F)
     for d, f in {**par, **fut}.items():
         T = _T(d + pd.Timedelta(hours=8), at)
-        if T > 0:
+        if T > 0 and T >= min_node_T:
             nodes[d] = (T, f)
     pts = sorted(nodes.values())
     Ts = np.array([p[0] for p in pts])
@@ -125,12 +128,13 @@ def _last_close(candles: pd.DataFrame, at: pd.Timestamp) -> float | None:
     return float(c.sort_values("timestamp")["close"].iloc[-1]) if len(c) else None
 
 
-def curve_at(at, currency: str) -> Callable[[pd.Timestamp], tuple[float, str]]:
+def curve_at(at, currency: str, min_node_T: float = 0.0) -> Callable[[pd.Timestamp], tuple[float, str]]:
     """Hourly forward curve at ``at`` built only from the store (no API).
 
     Dated-future closes (futures listed by ``store.candle_instruments`` for the day, still unexpired), the perp close,
     and parity over option trades in [at - 1h, at]. Candles are the last fully closed 1-minute bar within the hour
-    before ``at``. Raises ValueError if the perp has no such candle.
+    before ``at``. Raises ValueError if the perp has no such candle. ``min_node_T`` is passed to
+    :func:`forward_curve`.
     """
     at = _utc(at)
     start = at - pd.Timedelta(hours=1)
@@ -160,7 +164,7 @@ def curve_at(at, currency: str) -> Callable[[pd.Timestamp], tuple[float, str]]:
                 f = parity_forward(trades, expiry, at)
                 if f is not None:
                     parity[expiry] = f
-    return forward_curve(at, future_px, perp, parity)
+    return forward_curve(at, future_px, perp, parity, min_node_T=min_node_T)
 
 
 def iv_field_discrepancy(trades: pd.DataFrame, curve) -> pd.Series:
