@@ -125,6 +125,7 @@ class Result:
     stale_iv_hours: int = 0
     stale_curve_hours: int = 0
     perp_missing_hours: int = 0
+    perp_path: list = field(default_factory=list)  # perp USD face held over each hourly step i -> i + 1
 
 
 def _utc(x) -> pd.Timestamp:
@@ -330,7 +331,9 @@ def run(at, rule, mult: float, snapshots: Callable[[pd.Timestamp], Snapshot],
     sums = dict.fromkeys((*attribution.TERMS, "total"), 0.0)
     stale_iv = stale_curve = 0
     K = e.strike
+    path = []
     for i in range(n):
+        path.append(pos.perp_contracts)
         t1 = hours[i + 1]
         if i + 1 < n:
             S1 = float(spot[i + 1])
@@ -367,7 +370,7 @@ def run(at, rule, mult: float, snapshots: Callable[[pd.Timestamp], Snapshot],
                   pnl_norm=pnl / e.premium_usd, premium_usd=e.premium_usd, attribution=sums, fees=acc["fees"],
                   slippage=acc["slippage"], spread_usd=S0 * sum(e.fill[k] - e.model[k] for k in e.fill),
                   basis_usd=acc["basis"], delivery_price=D, hours=n, n_hedges=acc["hedges"], stale_iv_hours=stale_iv,
-                  stale_curve_hours=stale_curve, perp_missing_hours=acc["perp_missing"])
+                  stale_curve_hours=stale_curve, perp_missing_hours=acc["perp_missing"], perp_path=path)
 
 
 def matched_vrp(at, expiry, snap: Snapshot, currency: str = "BTC") -> float:

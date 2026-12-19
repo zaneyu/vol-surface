@@ -180,6 +180,7 @@ def test_pnl_reconciles_to_attribution_and_costs():
                                       abs=1e-6)
     assert r.pnl_norm == pytest.approx(r.pnl_usd / r.premium_usd)
     assert r.delivery_price == pytest.approx(m.S.iloc[-1])
+    assert len(r.perp_path) == r.hours and r.perp_path[0] != 0  # perp held over each hour, hedged at entry
 
 
 def test_band_rule_hedges_less_often_than_hourly(monkeypatch):

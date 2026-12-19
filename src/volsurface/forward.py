@@ -128,13 +128,12 @@ def _last_close(candles: pd.DataFrame, at: pd.Timestamp) -> float | None:
     return float(c.sort_values("timestamp")["close"].iloc[-1]) if len(c) else None
 
 
-def curve_at(at, currency: str, min_node_T: float = 0.0) -> Callable[[pd.Timestamp], tuple[float, str]]:
-    """Hourly forward curve at ``at`` built only from the store (no API).
+def curve_inputs(at, currency: str) -> tuple[dict, float, dict]:
+    """``(future_px, perp_px, parity)`` read from the store for :func:`curve_at` (picklable, so callers can cache).
 
     Dated-future closes (futures listed by ``store.candle_instruments`` for the day, still unexpired), the perp close,
     and parity over option trades in [at - 1h, at]. Candles are the last fully closed 1-minute bar within the hour
-    before ``at``. Raises ValueError if the perp has no such candle. ``min_node_T`` is passed to
-    :func:`forward_curve`.
+    before ``at``. Raises ValueError if the perp has no such candle.
     """
     at = _utc(at)
     start = at - pd.Timedelta(hours=1)
@@ -164,7 +163,15 @@ def curve_at(at, currency: str, min_node_T: float = 0.0) -> Callable[[pd.Timesta
                 f = parity_forward(trades, expiry, at)
                 if f is not None:
                     parity[expiry] = f
-    return forward_curve(at, future_px, perp, parity, min_node_T=min_node_T)
+    return future_px, perp, parity
+
+
+def curve_at(at, currency: str, min_node_T: float = 0.0) -> Callable[[pd.Timestamp], tuple[float, str]]:
+    """Hourly forward curve at ``at`` built only from the store (no API): :func:`curve_inputs` fed to
+    :func:`forward_curve` with ``min_node_T``. Raises ValueError if the perp has no candle in the hour before ``at``.
+    """
+    at = _utc(at)
+    return forward_curve(at, *curve_inputs(at, currency), min_node_T=min_node_T)
 
 
 def iv_field_discrepancy(trades: pd.DataFrame, curve) -> pd.Series:

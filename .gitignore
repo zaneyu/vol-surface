@@ -7,3 +7,5 @@ __pycache__/
 .ruff_cache/
 data/
 .DS_Store
+results/design/cache/
+results/design_smoke/
