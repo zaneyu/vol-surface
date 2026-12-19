@@ -101,8 +101,13 @@ def coverage_sim(
 
 
 def nonoverlap_t_lower(x_daily, window: int = 30) -> float:
-    """Fallback: one-sided 95% Student-t lower bound on every `window`-th observation (from index 0); NaN if m < 3."""
-    a = _clean(x_daily)[::window]
+    """Fallback: one-sided 95% Student-t lower bound on every `window`-th calendar day (from index 0); NaN if m < 3.
+
+    `x_daily` is the calendar-aligned daily series (NaN on missing days). It is subsampled first and NaN dropped
+    after, so the kept observations stay `window` calendar days apart (non-overlapping 30-day windows) and a missing
+    day only drops its own window instead of shifting every later one.
+    """
+    a = _clean(np.asarray(x_daily, dtype=float)[::window])
     m = len(a)
     if m < 3:
         return float("nan")

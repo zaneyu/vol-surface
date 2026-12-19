@@ -73,6 +73,15 @@ def test_nonoverlap_t_lower_planted():
     assert np.isnan(stats.nonoverlap_t_lower(x[:40], window=30))
 
 
+def test_nonoverlap_t_lower_subsamples_calendar_before_dropping_nan():
+    x = np.arange(330, dtype=float)
+    x[[0, 45, 61]] = np.nan  # day 0 is a sampled day; 45 and 61 are not
+    sub = np.arange(30, 330, 30, dtype=float)  # days 30, 60, ..., 300: still 30 calendar days apart
+    m = len(sub)
+    expect = sub.mean() - sps.t.ppf(0.95, m - 1) * sub.std(ddof=1) / np.sqrt(m)
+    assert stats.nonoverlap_t_lower(x, window=30) == pytest.approx(expect)
+
+
 def test_decide_table():
     assert stats.decide(0.1, 99.0, 0.0) == "premium"
     assert stats.decide(0.1, 0.0, 99.0) == "premium"

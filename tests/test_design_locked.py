@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 
 from volsurface import black76, mfiv, periods
+from volsurface.periods import HoldoutLocked
 from volsurface.snapshot import perp_at
 from volsurface.ssvi import SSVIParams
 
@@ -124,20 +125,26 @@ def test_smoke_run_covers_every_stage_with_holdout_locked(locked, monkeypatch):
     assert not (out / "dvol_investigation.md").exists()
     sel = pd.read_csv(out / "selection_summary.csv")
     assert sel["chosen"].sum() == 1 and len(sel) == 12
-    assert np.isfinite(sel["median_oos_common"]).all()
+    assert np.isfinite(sel["median_oos_common"]).all() and not sel["excluded"].any()
+    assert (sel["exclusion_rule"] == run_design.EXCLUSION_RULE).all()
+    key = sel.loc[sel["chosen"], "cfg"].iloc[0]
     vrp = pd.read_csv(out / "vrp.csv")
     assert np.isfinite(vrp["vrp"]).all() and (vrp["gap"].abs() < run_design.DVOL_GATE).all()
+    assert (vrp["cfg"] == key).all() and (pd.read_csv(out / "snapshots_hourly.csv")["cfg"] == key).all()
+    man = __import__("json").loads((out / "cache" / "BTC" / "manifest.json").read_text())
+    assert man["hourly_cfg"] == key and len(man["candidates_sha256"]) == 64 and man["git_head"]
     hedge = pd.read_csv(out / "straddles_hedge.csv")
     assert (hedge["status"] == "ok").all() and len(hedge) == 3 * 6
     assert np.isfinite(hedge["funding_pnl_norm"]).all()
     rules = pd.read_csv(out / "hedge_rules.csv")
-    assert rules["chosen"].sum() == 1
+    assert rules["chosen"].sum() == 1 and (rules["n_common"] == 3).all()
     costs = pd.read_csv(out / "straddles_costs.csv")
     assert (costs["status"] == "ok").all() and len(costs) == 3 * 3
     models = pd.read_csv(out / "models_summary.csv")
     assert set(models["model"]) == {"ssvi", "svi", "sabr", "spline"}
     inf = pd.read_csv(out / "inference.csv")
     assert set(inf["primary_method"]) <= {"nonoverlap_t_lower", "stationary_bootstrap_lower"}
+    assert {"lag1_vrp", "phi_calibrated_overlap30", "coverage_overlap30", "coverage_ar1_raw_lag1"} <= set(inf)
     power = pd.read_csv(out / "power.csv").set_index("endpoint")
     assert power.at["vrp", "n_holdout"] == run_design.n_holdout()
     har = pd.read_csv(out / "har_qlike.csv")
@@ -173,3 +180,109 @@ def test_check_plan_rejects_holdout_range():
     plan.starts = [*plan.starts, periods.HOLDOUT_START + pd.Timedelta(hours=8)]
     with pytest.raises(ValueError):
         run_design.check_plan(plan)
+
+
+def _sel_df(n_hours, scored):
+    """selection_hourly-like frame: cfg -> (rmse, set of hours where it scored)."""
+    rows = []
+    for k, (rmse, hrs) in scored.items():
+        for h in range(n_hours):
+            rows.append({"at": pd.Timestamp("2025-01-01", tz=UTC) + pd.Timedelta(hours=h), "cfg": k,
+                         "oos_ssvi": rmse + 1e-4 * (h % 3) if h in hrs else float("nan")})
+    return pd.DataFrame(rows)
+
+
+def test_selection_excludes_cfgs_scoring_on_fewer_than_95pct_of_hours():
+    full, most = set(range(100)), set(range(94))  # 94 < 0.95 x 100: excluded although its RMSE is lowest
+    df = _sel_df(100, {"a": (0.02, full), "b": (0.01, most), "c": (0.03, set(range(96)))})
+    best, med, keep = run_design.select_cfg(df, ["a", "b", "c"])
+    assert keep == ["a", "c"] and best == "a"
+    assert np.isnan(med["b"]) and med["a"] < med["c"]
+    # with b at 95 hours it survives and wins, compared on the 95 hours all three scored
+    df = _sel_df(100, {"a": (0.02, full), "b": (0.01, set(range(95))), "c": (0.03, set(range(96)))})
+    best, med, keep = run_design.select_cfg(df, ["a", "b", "c"])
+    assert keep == ["a", "b", "c"] and best == "b" and len(run_design._common(df, keep)) == 95
+
+
+@pytest.mark.parametrize("phi", [0.3, 0.7])
+def test_calibrate_phi_recovers_planted_daily_ar1(phi):
+    e = np.random.default_rng(99).standard_normal(300_000)
+    target = run_design._overlap_lag1(phi, e, 30)
+    got, achieved = run_design.calibrate_phi(target)
+    assert got == pytest.approx(phi, abs=0.03) and achieved == pytest.approx(target, abs=1e-4)
+    assert run_design.calibrate_phi(0.5)[0] == 0.0  # below the phi = 0 value (~29/30): clipped to 0
+    assert run_design.calibrate_phi(float("nan"))[0] == 0.0
+
+
+def test_cache_manifest_mismatch_refuses_unless_cleared(locked, tmp_path):
+    plan = run_design.make_plan(smoke=True, out=tmp_path / "r")
+    run_design.check_cache(plan)
+    m = __import__("json").loads((plan.cache / "manifest.json").read_text())
+    (plan.cache / "junk.pkl").write_bytes(b"x")
+    (plan.cache / "manifest.json").write_text(__import__("json").dumps({**m, "git_head": "0" * 40}))
+    with pytest.raises(RuntimeError, match="clear-cache"):
+        run_design.check_cache(plan)
+    run_design.check_cache(plan, clear=True)
+    assert not (plan.cache / "junk.pkl").exists()
+    run_design.check_cache(plan)  # fresh manifest matches
+    run_design.stamp_hourly_cfg(plan, run_design.SnapshotCfg(1, 5.0, True))
+    with pytest.raises(RuntimeError, match="clear-cache"):
+        run_design.stamp_hourly_cfg(plan, run_design.SnapshotCfg(3, 5.0, True))
+
+
+def _prereqs(out, plan, vrp_cfg="w1_c5_da", snapshots=True):
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"cfg": ["w1_c5_da"], "window_h": [1], "weight_cap": [5.0], "direction_aware": [True],
+                  "chosen": [True]}).to_csv(out / "selection_summary.csv", index=False)
+    pd.DataFrame({"at": [str(s) for s in plan.starts], "var30": 0.36, "dvol": 60.0, "gap": 0.0, "rv": 0.3,
+                  "vrp": 0.06, "reason": "", "cfg": vrp_cfg}).to_csv(out / "vrp.csv", index=False)
+    if snapshots:
+        pd.DataFrame({"at": [str(plan.starts[0])], "cfg": ["w1_c5_da"]}).to_csv(out / "snapshots_hourly.csv",
+                                                                               index=False)
+
+
+@pytest.mark.parametrize("stage", ["var30", "hedge", "costs", "power"])
+def test_stages_require_hourly_snapshots(locked, tmp_path, stage):
+    out = tmp_path / "r"
+    plan = run_design.make_plan(smoke=True, out=out)
+    _prereqs(out, plan, snapshots=False)
+    if stage == "var30":
+        (out / "vrp.csv").unlink()
+    with pytest.raises(RuntimeError, match="snapshots"):
+        run_design.main(smoke=True, stages=[stage], out=out)
+
+
+def test_stage_refuses_vrp_built_with_another_cfg(locked, tmp_path):
+    out = tmp_path / "r"
+    plan = run_design.make_plan(smoke=True, out=out)
+    _prereqs(out, plan, vrp_cfg="w6_c20_nd")
+    with pytest.raises(RuntimeError, match="w6_c20_nd"):
+        run_design.main(smoke=True, stages=["power"], out=out)
+
+
+def test_running_a_stage_invalidates_downstream_outputs(locked, tmp_path):
+    plan = run_design.make_plan(smoke=True, out=tmp_path / "r")
+    plan.out.mkdir(parents=True)
+    for files in run_design.OUTPUTS.values():
+        for f in files:
+            (plan.out / f).write_text("x")
+    run_design.invalidate_after(plan, "var30")
+    after = run_design.STAGES[run_design.STAGES.index("var30") + 1:]
+    for st, files in run_design.OUTPUTS.items():
+        for f in files:
+            assert (plan.out / f).exists() == (st not in after), f
+
+
+def test_holdout_read_propagates_out_of_main(locked, tmp_path, monkeypatch):
+    monkeypatch.setenv("VOLSURFACE_DATA", str(tmp_path / "data"))
+    real = run_design.make_plan
+
+    def leaky(*a, **k):
+        plan = real(*a, **k)
+        plan.select_hours = [*plan.select_hours, periods.HOLDOUT_START + pd.Timedelta(hours=8)]
+        return plan
+
+    monkeypatch.setattr(run_design, "make_plan", leaky)
+    monkeypatch.setattr(run_design, "check_plan", lambda plan: None)
+    with pytest.raises(HoldoutLocked):
+        run_design.main(smoke=True, stages=["select"], out=tmp_path / "r")

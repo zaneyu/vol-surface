@@ -1,13 +1,15 @@
 """Design-period run: every analysis that PREREGISTRATION.md needs, with the holdout locked.
 
-Usage: ``python scripts/run_design.py --currency BTC [--stage X ...] [--force] [--smoke] [--out DIR] [--processes N]``.
+Usage: ``python scripts/run_design.py --currency BTC [--stage X ...] [--force] [--smoke] [--out DIR] [--processes N]
+[--clear-cache]``.
 
 Stages run in this order; each writes CSVs under the output directory and is skipped when its outputs exist (unless
 ``--force``). Per-hour work is cached under ``{base}/cache/{currency}/`` so an interrupted stage resumes.
 
 - ``select``     Rolling-origin SnapshotCfg selection: SSVI only, all candidates, hours 02/08/14/20 UTC of each design
                  day, OOS IV RMSE on the next hour's prints. Expanding monthly origins; the final choice is the lowest
-                 median over the whole design period (on hours where every candidate scored).
+                 median over the whole design period. Cfgs scoring on < 95% as many hours as the best are excluded
+                 (per origin and final); the survivors are compared on hours where all of them scored.
 - ``models``     Model comparison at 08:00 with the chosen cfg: OOS RMSE, mark-IV RMSE, butterfly and calendar
                  violation rates for SSVI, raw SVI, SABR and spline; per-hour coverage.
 - ``fwdsens``    Forward-sensitivity table on the 1st of each design month at 08:00.
@@ -16,24 +18,33 @@ Stages run in this order; each writes CSVs under the output directory and is ski
 - ``var30``      Daily 08:00 var30, DVOL, RV over [start, start + 30 d] and VRP.
 - ``gate``       Median |DVOL gap| > 3 vol points: write dvol_investigation.md and stop (exit code 3). Always checked
                  before any later stage, never skipped.
-- ``hedge``      Straddles under every hedge rule at 1x spread, 1 tick; the rule with the best median pnl_norm wins.
+- ``hedge``      Straddles under every hedge rule at 1x spread, 1 tick; the best median pnl_norm, on starts where
+                 every rule completed, wins.
 - ``costs``      The chosen rule at 0x and 2x spread and at 5 ticks (descriptive).
 - ``power``      delta and MDE for VRP and straddle; n_holdout = holdout start days counted from ``periods``.
-- ``inference``  coverage_sim (overlap 30 and plain AR(1)) and the primary-inference switch; in-sample bounds.
+- ``inference``  coverage_sim with overlap 30 at the daily AR(1) phi calibrated so the simulated overlapping series
+                 matches the design VRP lag-1 autocorrelation (switch to nonoverlap_t_lower if < 0.90); plain AR(1)
+                 at the raw lag-1 for reference; in-sample bounds.
 - ``terciles``   DVOL tercile cuts (design, 08:00) and the descriptive regime split.
 - ``har``        HAR-RV (expanding window, no look-ahead) versus var30 under QLIKE.
 - ``funding``    Perp funding the hedge ignores, in pnl_norm units.
 
 Every read goes through ``volsurface.store`` (lock-checked); no range ends after DESIGN_OUTCOME_END or starts after
 DESIGN_LAST_START. ``--smoke`` shrinks everything (three start days, no pool, few simulations).
+
+A stage that runs deletes the outputs of every later stage. The cache carries ``manifest.json`` (git HEAD, a hash of
+configs/candidates.yaml, the hourly cfg); a mismatch stops the run unless ``--clear-cache`` deletes the cache.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import multiprocessing as mp
 import os
 import pickle
+import shutil
+import subprocess
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -42,6 +53,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.signal import lfilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -60,6 +72,12 @@ COVERAGE_MIN = 0.90
 HAR_LOOKBACK = pd.Timedelta(days=60)
 K_GRID_N = 101
 EXIT_GATE = 3
+SCORED_MIN_FRAC = 0.95
+EXCLUSION_RULE = ("a cfg is excluded if its n_scored is below 95% of the best cfg's n_scored over the same hours; "
+                  "the survivors are ranked by median OOS SSVI IV RMSE over hours where every survivor scored")
+PHI_CAL_N = 200_000
+PHI_CAL_BURN = 2_000
+SCRIPT_REPO = Path(__file__).resolve().parents[1]
 
 STAGES = ("select", "models", "fwdsens", "snapshots", "var30", "gate", "hedge", "costs", "power", "inference",
           "terciles", "har", "funding")
@@ -234,7 +252,7 @@ def day_proxy(cur: str, day: pd.Timestamp, cache: Path):
     """Spread-proxy table from the trailing 24 h of option prints before ``day`` 00:00 (no look-ahead), with the
     forward curve at ``day`` 00:00; None if there is no curve or no usable print. Cached on disk and in-process."""
     day = day.normalize()
-    key = (cur, day)
+    key = (str(cache), cur, day)
     if key in _PROXY:
         return _PROXY[key]
     f = cache / "proxy" / f"{day.date()}.pkl"
@@ -326,11 +344,34 @@ def _select_worker(args) -> list[dict]:
     return rows
 
 
+def _common(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    """hours x cfg OOS table restricted to hours where every cfg in ``keys`` scored."""
+    w = df.pivot_table(index="at", columns="cfg", values="oos_ssvi", aggfunc="first").reindex(columns=keys)
+    return w.dropna()
+
+
 def _medians(df: pd.DataFrame, keys: list[str]) -> pd.Series:
     """Median OOS SSVI RMSE per cfg over hours where every cfg in ``keys`` scored."""
-    w = df.pivot_table(index="at", columns="cfg", values="oos_ssvi", aggfunc="first").reindex(columns=keys)
-    w = w.dropna()
-    return w.median() if len(w) else pd.Series(float("nan"), index=keys)
+    w = _common(df, keys)
+    return w.median() if len(w) and keys else pd.Series(float("nan"), index=keys, dtype=float)
+
+
+def n_scored(df: pd.DataFrame, keys: list[str]) -> dict[str, int]:
+    return {k: int(np.isfinite(df.loc[df["cfg"] == k, "oos_ssvi"].to_numpy(dtype=float)).sum()) for k in keys}
+
+
+def survivors(df: pd.DataFrame, keys: list[str]) -> list[str]:
+    """Cfgs whose n_scored is at least SCORED_MIN_FRAC of the best cfg's (none if nothing scored)."""
+    n = n_scored(df, keys)
+    top = max(n.values(), default=0)
+    return [k for k in keys if top > 0 and n[k] >= SCORED_MIN_FRAC * top]
+
+
+def select_cfg(df: pd.DataFrame, keys: list[str]) -> tuple[str, pd.Series, list[str]]:
+    """(chosen cfg or "", medians over the survivors' common hours (NaN for excluded cfgs), survivors)."""
+    keep = survivors(df, keys)
+    med = _medians(df, keep).reindex(keys)
+    return (med.idxmin() if med.notna().any() else ""), med, keep
 
 
 def stage_select(plan: Plan) -> None:
@@ -343,34 +384,37 @@ def stage_select(plan: Plan) -> None:
     df = df.assign(period=period)
     origins = []
     pers = sorted(df["period"].unique())
-    for j, p in enumerate(pers[1:], 1):
+    for p in pers[1:]:
         train = df[df["period"] < p]
         test = df[df["period"] == p]
-        med_train = _medians(train, keys)
-        med_test = _medians(test, keys)
-        pick = med_train.idxmin() if med_train.notna().any() else ""
+        pick, med_train, keep = select_cfg(train, keys)
+        test_keep = survivors(test, keys)
+        med_test = _medians(test, test_keep)
         origins.append({"origin": str(p), "n_train_hours": train["at"].nunique(), "n_test_hours": test["at"].nunique(),
+                        "n_train_common_hours": len(_common(train, keep)),
+                        "excluded_train": ";".join(k for k in keys if k not in keep),
                         "chosen_cfg": pick, "train_median": med_train.get(pick, float("nan")) if pick else float("nan"),
-                        "test_median_chosen": med_test.get(pick, float("nan")) if pick else float("nan"),
+                        "test_median_chosen": (float(_common(test, [pick])[pick].median())
+                                               if pick and len(_common(test, [pick])) else float("nan")),
                         "test_best_cfg": med_test.idxmin() if med_test.notna().any() else "",
                         "test_median_best": float(med_test.min()) if med_test.notna().any() else float("nan")})
     _write_csv(plan, "selection_origins.csv", pd.DataFrame(origins, columns=[
-        "origin", "n_train_hours", "n_test_hours", "chosen_cfg", "train_median", "test_median_chosen",
-        "test_best_cfg", "test_median_best"]))
-    med = _medians(df, keys)
-    if not med.notna().any():
-        raise RuntimeError("selection: no hour where every candidate scored; cannot choose a SnapshotCfg")
-    best = med.idxmin()
+        "origin", "n_train_hours", "n_test_hours", "n_train_common_hours", "excluded_train", "chosen_cfg",
+        "train_median", "test_median_chosen", "test_best_cfg", "test_median_best"]))
+    best, med, keep = select_cfg(df, keys)
+    if not best:
+        raise RuntimeError("selection: no hour where every surviving candidate scored; cannot choose a SnapshotCfg")
+    nsc = n_scored(df, keys)
+    n_common = len(_common(df, keep))
     summ = []
     for c, k in zip(cfgs, keys, strict=True):
         d = df[df["cfg"] == k]
         summ.append({"cfg": k, "window_h": c.window_h, "weight_cap": c.weight_cap,
                      "direction_aware": c.direction_aware, "median_oos_common": float(med[k]),
                      "median_oos_own": _med(d["oos_ssvi"]), "mean_oos_own": _mean(d["oos_ssvi"]),
-                     "n_scored": int(np.isfinite(d["oos_ssvi"]).sum()), "n_hours": len(d),
+                     "n_scored": nsc[k], "n_scored_frac_of_best": nsc[k] / max(nsc.values()), "n_hours": len(d),
                      "usable_share": float(d["usable"].astype(bool).mean()) if len(d) else float("nan"),
-                     "n_common_hours": int(df.pivot_table(index="at", columns="cfg", values="oos_ssvi",
-                                                          aggfunc="first").reindex(columns=keys).dropna().shape[0]),
+                     "excluded": k not in keep, "n_common_hours": n_common, "exclusion_rule": EXCLUSION_RULE,
                      "chosen": k == best})
     _write_csv(plan, "selection_summary.csv", pd.DataFrame(summ))
     log(plan, f"chosen SnapshotCfg: {best}")
@@ -550,9 +594,27 @@ def _snapshot_worker(args) -> dict:
 
 def stage_snapshots(plan: Plan) -> None:
     cfg = chosen_cfg(plan)
+    stamp_hourly_cfg(plan, cfg)
     rows = _pmap(plan, _snapshot_worker, [(plan.currency, at, cfg, plan.cache) for at in plan.snapshot_hours],
                  "snapshots")
-    _write_csv(plan, "snapshots_hourly.csv", pd.DataFrame(rows).sort_values("at").reset_index(drop=True))
+    df = pd.DataFrame(rows).sort_values("at").reset_index(drop=True)
+    _write_csv(plan, "snapshots_hourly.csv", df.assign(cfg=cfg_key(cfg)))
+
+
+def require_hourly(plan: Plan, cfg: SnapshotCfg, vrp: bool = False) -> None:
+    """Refuse unless snapshots_hourly.csv (and with ``vrp`` vrp.csv) exist and were built with ``cfg``, and the hourly
+    cache manifest records the same cfg."""
+    key = cfg_key(cfg)
+    for name in ("snapshots_hourly.csv", "vrp.csv") if vrp else ("snapshots_hourly.csv",):
+        p = plan.out / name
+        if not p.exists():
+            raise RuntimeError(f"{p} missing: run the {'snapshots' if 'snap' in name else 'var30'} stage first")
+        got = set(pd.read_csv(p, usecols=["cfg"])["cfg"].astype(str))
+        if got - {key}:
+            raise RuntimeError(f"{p} was built with cfg {sorted(got)}, but the chosen cfg is {key}; rerun with --force")
+    rec = _manifest(plan).get("hourly_cfg")
+    if rec not in (None, key):
+        raise RuntimeError(f"hourly cache {plan.cache} holds cfg {rec}, chosen is {key}; rerun with --clear-cache")
 
 
 class HourCache:
@@ -627,10 +689,11 @@ def _dvol_at(plan: Plan) -> pd.Series:
 
 def stage_var30(plan: Plan) -> None:
     cfg = chosen_cfg(plan)
+    require_hourly(plan, cfg)
     rows = _pmap(plan, _var30_worker, [(plan.currency, at, cfg, plan.cache) for at in plan.starts], "var30")
     cols = ["at", "var30", "var30_3sd", "var30_5sd", "beyond_share", "T1", "T2", "src1", "src2", "dvol", "gap",
-            "rv", "vrp", "reason"]
-    df = pd.DataFrame(rows).sort_values("at").reset_index(drop=True)
+            "rv", "vrp", "reason", "cfg"]
+    df = pd.DataFrame(rows).sort_values("at").reset_index(drop=True).assign(cfg=cfg_key(cfg))
     dv = _dvol_at(plan)
     df["dvol"] = df["at"].map(dv)
     ok = np.isfinite(df["var30"]) & (df["var30"] >= 0)
@@ -757,6 +820,7 @@ def _straddle_worker(args) -> list[dict]:
 
 def _run_straddles(plan: Plan, runs: list, label: str) -> pd.DataFrame:
     cfg = chosen_cfg(plan)
+    require_hourly(plan, cfg, vrp=True)
     res = _pmap(plan, _straddle_worker, [(plan.currency, at, cfg, plan.cache, runs) for at in plan.starts], label)
     df = pd.DataFrame([r for rs in res for r in rs])
     return df.sort_values(["at", "rule_kind", "rule_value", "mult", "ticks"]).reset_index(drop=True)
@@ -774,14 +838,20 @@ def stage_hedge(plan: Plan) -> None:
     rules = straddle.hedge_rules()
     df = _run_straddles(plan, [(r, 1.0, 1) for r in rules], "hedge")
     _write_csv(plan, "straddles_hedge.csv", df)
+    sel = {r: df[(df["rule_kind"] == r.kind) & (df["rule_value"] == r.value)] for r in rules}
+    common = set(plan.starts)
+    for d in sel.values():
+        common &= set(_ts(d.loc[d["status"] == "ok", "at"]))
     summ = []
-    for r in rules:
-        d = df[(df["rule_kind"] == r.kind) & (df["rule_value"] == r.value)]
-        summ.append({"rule_kind": r.kind, "rule_value": r.value, **_rule_summary(d)})
+    for r, d in sel.items():
+        c = d[(d["status"] == "ok") & _ts(d["at"]).isin(common)] if len(d) else d
+        summ.append({"rule_kind": r.kind, "rule_value": r.value, **_rule_summary(d), "n_common": len(common),
+                     "median_pnl_norm_common": _med(c.get("pnl_norm")),
+                     "mean_pnl_norm_common": _mean(c.get("pnl_norm"))})
     s = pd.DataFrame(summ)
     s["chosen"] = False
-    if s["median_pnl_norm"].notna().any():
-        s.loc[s["median_pnl_norm"].idxmax(), "chosen"] = True
+    if s["median_pnl_norm_common"].notna().any():
+        s.loc[s["median_pnl_norm_common"].idxmax(), "chosen"] = True
     else:
         log(plan, "hedge: no straddle completed; no rule chosen")
     _write_csv(plan, "hedge_rules.csv", s)
@@ -804,6 +874,7 @@ def _chosen_rows(df: pd.DataFrame, rule) -> pd.DataFrame:
 
 
 def stage_costs(plan: Plan) -> None:
+    require_hourly(plan, chosen_cfg(plan), vrp=True)
     rule = chosen_rule(plan)
     variants = [(0.0, 1), (2.0, 1), (1.0, 5)]
     if rule is None:
@@ -854,6 +925,7 @@ def _series(plan: Plan) -> dict[str, tuple[pd.Series, float]]:
 
 
 def stage_power(plan: Plan) -> None:
+    require_hourly(plan, chosen_cfg(plan), vrp=True)
     nh = n_holdout()
     rows = []
     v = _read_csv(plan, "vrp.csv")
@@ -877,34 +949,67 @@ def lag1(x: pd.Series) -> float:
     return float(np.corrcoef(p[m], q[m])[0, 1])
 
 
+def _overlap_lag1(phi: float, e: np.ndarray, overlap: int) -> float:
+    """Lag-1 autocorrelation of the ``overlap``-day rolling mean of a daily AR(1)(phi) driven by innovations e."""
+    z = lfilter([1.0], [1.0, -phi], e)[PHI_CAL_BURN:]
+    c = np.cumsum(np.concatenate([[0.0], z]))
+    m = (c[overlap:] - c[:-overlap]) / overlap
+    return float(np.corrcoef(m[:-1], m[1:])[0, 1])
+
+
+def calibrate_phi(target: float, overlap: int = 30, n: int = PHI_CAL_N, seed: int = 0) -> tuple[float, float]:
+    """(phi, achieved): the daily AR(1) phi in [0, 0.99] whose ``overlap``-day rolling mean has lag-1 autocorrelation
+    ``target``, by bisection on one long seeded path (common innovations, so the map is monotone). Clipped to the
+    ends: a target at or below the phi = 0 value (about (overlap - 1) / overlap) gives 0; NaN target gives 0."""
+    e = np.random.default_rng(seed).standard_normal(n + PHI_CAL_BURN + overlap)
+    lo, hi = 0.0, 0.99
+    if not np.isfinite(target) or target <= _overlap_lag1(lo, e, overlap):
+        return lo, _overlap_lag1(lo, e, overlap)
+    if target >= _overlap_lag1(hi, e, overlap):
+        return hi, _overlap_lag1(hi, e, overlap)
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        if _overlap_lag1(mid, e, overlap) < target:
+            lo = mid
+        else:
+            hi = mid
+    phi = 0.5 * (lo + hi)
+    return phi, _overlap_lag1(phi, e, overlap)
+
+
 def stage_inference(plan: Plan) -> None:
     ser = _series(plan)
     vrp = ser["vrp"][0]
     phi_raw = lag1(vrp)
-    phi = float(np.clip(phi_raw, -0.99, 0.99)) if np.isfinite(phi_raw) else 0.0
+    phi_cal, phi_cal_lag1 = calibrate_phi(phi_raw)
+    phi_ar1 = float(np.clip(phi_raw, -0.99, 0.99)) if np.isfinite(phi_raw) else 0.0
     n = int(_finite(vrp).size)
     if n >= 3:
-        cov30 = stats.coverage_sim(phi, n=n, n_sims=plan.n_sims, overlap=30, n_boot=plan.n_boot)
-        cov1 = stats.coverage_sim(phi, n=n, n_sims=plan.n_sims, overlap=None, n_boot=plan.n_boot)
+        cov30 = stats.coverage_sim(phi_cal, n=n, n_sims=plan.n_sims, overlap=30, n_boot=plan.n_boot)
+        cov1 = stats.coverage_sim(phi_ar1, n=n, n_sims=plan.n_sims, overlap=None, n_boot=plan.n_boot)
     else:
         cov30 = cov1 = float("nan")
     switch = not (np.isfinite(cov30) and cov30 >= COVERAGE_MIN)
     method = "nonoverlap_t_lower" if switch else "stationary_bootstrap_lower"
-    log(plan, f"inference: phi={phi_raw:.3f} n={n} coverage overlap30={cov30} ar1={cov1} -> {method}")
+    log(plan, f"inference: lag1={phi_raw:.3f} calibrated phi={phi_cal:.4f} n={n} coverage overlap30={cov30} "
+              f"ar1(raw)={cov1} -> {method}")
     power = _read_csv(plan, "power.csv").set_index("endpoint")
     rows = []
     for name, (x, delta) in ser.items():
         boot = _safe(stats.stationary_bootstrap_lower, x)
-        tlo = _safe(stats.nonoverlap_t_lower, x)
+        with np.errstate(all="ignore"):
+            tlo = float(stats.nonoverlap_t_lower(x.to_numpy(dtype=float)))  # calendar-aligned: NaN on missing days
         lower = tlo if switch else boot
         mde = float(power.at[name, "mde"]) if name in power.index else float("nan")
         try:
             dec = stats.decide(lower, mde, delta)
         except ValueError:
             dec = "undefined"
-        rows.append({"endpoint": name, "label": "in-sample (design)", "phi_vrp": phi_raw, "phi_used": phi,
-                     "phi_endpoint": lag1(x), "n": int(_finite(x).size), "n_sims": plan.n_sims,
-                     "coverage_overlap30": cov30, "coverage_ar1": cov1, "coverage_threshold": COVERAGE_MIN,
+        rows.append({"endpoint": name, "label": "in-sample (design)", "lag1_vrp": phi_raw,
+                     "phi_calibrated_overlap30": phi_cal, "sim_lag1_at_calibrated": phi_cal_lag1,
+                     "phi_ar1_reference": phi_ar1, "lag1_endpoint": lag1(x), "n": int(_finite(x).size),
+                     "n_sims": plan.n_sims, "coverage_overlap30": cov30, "coverage_ar1_raw_lag1": cov1,
+                     "coverage_threshold": COVERAGE_MIN,
                      "primary_method": method, "mean": _mean(x), "median": _med(x), "hac_t": _safe(stats.hac_t, x),
                      "boot_lower": boot, "nonoverlap_t_lower": tlo, "primary_lower": lower, "mde": mde,
                      "delta": delta, "decision_in_sample": dec})
@@ -992,18 +1097,81 @@ def stage_funding(plan: Plan) -> None:
 
 # ---------------------------------------------------------------------------------------------------- main
 
+def _git_head() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=SCRIPT_REPO, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def _manifest_path(plan: Plan) -> Path:
+    return plan.cache / "manifest.json"
+
+
+def _manifest(plan: Plan) -> dict:
+    p = _manifest_path(plan)
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def _write_manifest(plan: Plan, m: dict) -> None:
+    plan.cache.mkdir(parents=True, exist_ok=True)
+    _manifest_path(plan).write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
+
+
+def check_cache(plan: Plan, clear: bool = False) -> None:
+    """The cache must have been built by this git HEAD and this candidates.yaml; ``clear`` deletes it first."""
+    if clear and plan.cache.exists():
+        shutil.rmtree(plan.cache)
+        log(plan, f"cleared cache {plan.cache}")
+    want = {"git_head": _git_head(),
+            "candidates_sha256": hashlib.sha256(snapshot.CANDIDATES_PATH.read_bytes()).hexdigest()}
+    have = _manifest(plan)
+    if have:
+        bad = sorted(k for k in want if have.get(k) != want[k])
+        if bad:
+            raise RuntimeError(f"cache {plan.cache} does not match this run on {bad} (cache "
+                               f"{[have.get(k) for k in bad]}, now {[want[k] for k in bad]}); rerun with --clear-cache "
+                               "to delete it")
+    else:
+        _write_manifest(plan, want)
+
+
+def stamp_hourly_cfg(plan: Plan, cfg: SnapshotCfg) -> None:
+    m = _manifest(plan)
+    if m.get("hourly_cfg") not in (None, cfg_key(cfg)):
+        raise RuntimeError(f"hourly cache {plan.cache} holds cfg {m['hourly_cfg']}, chosen is {cfg_key(cfg)}; "
+                           "rerun with --clear-cache")
+    _write_manifest(plan, {**m, "hourly_cfg": cfg_key(cfg)})
+
+
+def invalidate_after(plan: Plan, stage: str) -> None:
+    """Delete the outputs of every stage after ``stage`` (they depend on it, conservatively by order)."""
+    later = STAGES[STAGES.index(stage) + 1:]
+    for f in [f for s in later for f in OUTPUTS[s]] + ["dvol_investigation.md"]:
+        p = plan.out / f
+        if p.exists():
+            p.unlink()
+            log(plan, f"invalidated {f} (downstream of {stage})")
+
+
 RUNNERS = {"select": stage_select, "models": stage_models, "fwdsens": stage_fwdsens, "snapshots": stage_snapshots,
            "var30": stage_var30, "hedge": stage_hedge, "costs": stage_costs, "power": stage_power,
            "inference": stage_inference, "terciles": stage_terciles, "har": stage_har, "funding": stage_funding}
 
 
 def main(currency: str = "BTC", smoke: bool = False, stages=None, force: bool = False, out=None,
-         processes: int | None = None) -> int:
-    """Run the requested stages (all by default) in order; returns 0, or EXIT_GATE if the DVOL gate fails."""
+         processes: int | None = None, clear_cache: bool = False) -> int:
+    """Run the requested stages (all by default) in order; returns 0, or EXIT_GATE if the DVOL gate fails.
+
+    A stage that runs (missing outputs or ``force``) first deletes the outputs of every later stage, so nothing
+    downstream is left stale. The cache must match this git HEAD and candidates.yaml (``clear_cache`` deletes it).
+    """
     plan = make_plan(currency, smoke, out, force)
     if processes:
         plan.processes = processes
     check_plan(plan)
+    check_cache(plan, clear_cache)
     todo = set(STAGES if not stages else stages)
     bad = todo - set(STAGES)
     if bad:
@@ -1022,6 +1190,7 @@ def main(currency: str = "BTC", smoke: bool = False, stages=None, force: bool = 
             log(plan, f"stage {st}: outputs exist, skipped")
             continue
         log(plan, f"stage {st}: start")
+        invalidate_after(plan, st)
         RUNNERS[st](plan)
         log(plan, f"stage {st}: done")
     log(plan, "design run complete")
@@ -1036,8 +1205,9 @@ def _cli(argv=None) -> int:
     ap.add_argument("--smoke", action="store_true", help="three start days, no pool, few simulations")
     ap.add_argument("--out", type=Path, default=None, help="output base directory (default results/design)")
     ap.add_argument("--processes", type=int, default=None, help="worker processes (default: all cores; smoke: 1)")
+    ap.add_argument("--clear-cache", action="store_true", help="delete this currency's cache (code or config changed)")
     a = ap.parse_args(argv)
-    return main(a.currency, a.smoke, a.stage, a.force, a.out, a.processes)
+    return main(a.currency, a.smoke, a.stage, a.force, a.out, a.processes, a.clear_cache)
 
 
 if __name__ == "__main__":
