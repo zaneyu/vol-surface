@@ -31,20 +31,40 @@ def test_paginate_dedupes_boundary_trade():
     assert [t["trade_id"] for t in out] == [f"t{i}" for i in range(5)]
 
 
+class FakeMs:
+    """Same-ms query: asc/desc window of at most 1000 over all trades at that ms."""
+
+    def __init__(self, trades):
+        self.trades = trades
+
+    def __call__(self, ms, sorting):
+        sel = sorted((t for t in self.trades if t["timestamp"] == ms), key=lambda t: int(t["trade_id"][1:]),
+                     reverse=sorting == "desc")
+        return {"trades": sel[:1000], "has_more": len(sel) > 1000}
+
+
+def _same_ms_trades(n):
+    return [_trade(i, 5000, inst=f"BTC-27DEC24-{100000 + i % 20}-C") for i in range(n)]
+
+
 def test_paginate_handles_same_ms_full_page():
-    same = [_trade(i, 5000, inst=f"BTC-27DEC24-{100000 + i % 20}-C") for i in range(1000)]
+    same = _same_ms_trades(1000)  # exactly a full page: asc == desc proves completeness
     more = [_trade(1000 + i, 5001 + i) for i in range(10)]
     f = FakeFetch(same + more)
-    def by_inst(inst, s, e):
-        return {"trades": [t for t in same if t["instrument_name"] == inst and s <= t["timestamp"] <= e], "has_more": False}
-
-    out = list(download.paginate_trades(f, 5000, 6000, fetch_instrument=by_inst))
+    out = list(download.paginate_trades(f, 5000, 6000, fetch_ms=FakeMs(same + more)))
     assert len({t["trade_id"] for t in out}) == 1010 == len(out)
     assert f.calls < 10
 
 
+def test_paginate_same_ms_unseen_instrument_raises_not_drops():
+    same = _same_ms_trades(1000) + [_trade(1500, 5000, inst="BTC-27DEC24-90000-P")]  # 1001 at one ms
+    f = FakeFetch(same)
+    with pytest.raises(RuntimeError, match="cannot prove"):
+        list(download.paginate_trades(f, 5000, 6000, fetch_ms=FakeMs(same)))
+
+
 def test_paginate_same_ms_without_fallback_raises():
-    f = FakeFetch([_trade(i, 5000) for i in range(1000)] + [_trade(2000, 5001)])
+    f = FakeFetch(_same_ms_trades(1000) + [_trade(2000, 5001)])
     with pytest.raises(RuntimeError):
         list(download.paginate_trades(f, 5000, 6000))
 
@@ -91,7 +111,7 @@ def test_manifest_detects_change(tmp_path):
 def test_run_writes_trade_parquet(tmp_path, monkeypatch):
     day = pd.Timestamp("2025-01-15", tz="UTC")
     t0 = int(day.timestamp() * 1000)
-    trades = [_trade(i, t0 + i * 1000) for i in range(3)]
+    trades = [_trade(0, t0 + 1000), _trade(1, t0 + 40_000_000), _trade(2, t0 + 86_399_000)]
     monkeypatch.setattr(download, "_fetch_trades", lambda cur, kind, s, e: {"trades": [
         t for t in trades if s <= t["timestamp"] <= e], "has_more": False})
     out = download.run("BTC", "option", day.date(), tmp_path)
@@ -99,3 +119,45 @@ def test_run_writes_trade_parquet(tmp_path, monkeypatch):
     assert out == tmp_path / "design/trades/BTC/option/2025-01-15.parquet"
     assert len(df) == 3 and {"block_trade_id", "combo_id", "expiry", "strike", "opt_kind"} <= set(df.columns)
     assert df["opt_kind"].iloc[0] == "C" and df["strike"].iloc[0] == 100000
+
+
+def _patch_trades(monkeypatch, trades):
+    monkeypatch.setattr(download, "_fetch_trades", lambda cur, kind, s, e: {"trades": [
+        t for t in trades if s <= t["timestamp"] <= e], "has_more": False})
+
+
+def test_run_refuses_truncated_day_and_writes_nothing(tmp_path, monkeypatch):
+    day = pd.Timestamp("2025-01-15", tz="UTC")
+    t0 = int(day.timestamp() * 1000)
+    _patch_trades(monkeypatch, [_trade(i, t0 + i * 60_000) for i in range(12 * 60)])  # stops at noon
+    with pytest.raises(download.IncompleteDay):
+        download.run("BTC", "option", day.date(), tmp_path)
+    assert not list(tmp_path.rglob("*.parquet"))
+
+
+def test_run_refuses_empty_day_after_history_start_but_not_before(tmp_path, monkeypatch):
+    _patch_trades(monkeypatch, [])
+    with pytest.raises(download.IncompleteDay):
+        download.run("BTC", "option", pd.Timestamp("2025-01-15").date(), tmp_path)
+    assert download.run("BTC", "option", pd.Timestamp("2024-11-20").date(), tmp_path).exists()
+
+
+def test_run_day_records_incomplete_day_in_failures(tmp_path, monkeypatch):
+    _patch_trades(monkeypatch, [])
+    for n in ("run_dvol", "run_delivery", "run_funding", "run_candles"):
+        monkeypatch.setattr(download, n, lambda *a, **k: tmp_path)
+    monkeypatch.setattr(download, "futures_alive", lambda c, d: [])
+    res = download.run_day("BTC", pd.Timestamp("2025-01-15").date(), tmp_path)
+    assert res["failed"][0]["task"] == "trades" and (tmp_path / "failures.jsonl").exists()
+
+
+def test_finalize_reads_only_qa_columns(tmp_path, monkeypatch):
+    d = tmp_path / "design" / "trades" / "BTC" / "option"
+    d.mkdir(parents=True)
+    pd.DataFrame({"instrument_name": ["A"], "trade_seq": [1], "price": [1.0]}).to_parquet(d / "2025-01-15.parquet")
+    seen = []
+    real = pd.read_parquet
+    monkeypatch.setattr(download.pd, "read_parquet", lambda p, columns=None, **k: seen.append(columns) or real(
+        p, columns=columns, **k))
+    download.finalize(tmp_path, tmp_path / "m", tmp_path / "gaps.csv")
+    assert seen and all(sorted(c) == ["instrument_name", "trade_seq"] for c in seen)

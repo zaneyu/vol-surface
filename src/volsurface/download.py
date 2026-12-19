@@ -23,6 +23,7 @@ SPLITS = ("design", "gap", "holdout", "forward")
 TRADE_COLS = ["amount", "contracts", "direction", "index_price", "instrument_name", "iv", "mark_price", "price",
               "tick_direction", "timestamp", "trade_id", "trade_seq", "block_trade_id", "combo_id"]
 DATASETS = ("trades", "candles", "dvol", "delivery", "funding")  # not forward/books, which the recorder owns
+QA_COLUMNS = ("instrument_name", "trade_seq")
 NULLABLE_STR = ["block_trade_id", "combo_id"]
 
 
@@ -32,14 +33,28 @@ def log(msg: str) -> None:
 
 # ---------------------------------------------------------------- pagination
 
+def _same_ms(fetch_ms: Callable[[int, str], dict], ms: int, count: int) -> list[dict]:
+    """All trades of one millisecond, or raise if completeness cannot be shown.
+
+    The ms is read sorted asc and desc. If both windows hold the identical set, the ms has exactly ``count`` trades
+    (with more, the two windows would differ). Any other outcome means trades may be unreachable: raise.
+    """
+    asc = fetch_ms(ms, "asc")["trades"]
+    desc = fetch_ms(ms, "desc")["trades"]
+    a, d = {t["trade_id"] for t in asc}, {t["trade_id"] for t in desc}
+    if a != d or len(a) >= count + 1:
+        raise RuntimeError(f"ms {ms} has more than {count} trades (asc/desc union {len(a | d)}); cannot prove complete")
+    return asc
+
+
 def paginate_trades(fetch: Callable[[int, int], dict], start_ms: int, end_ms: int, count: int = PAGE,
-                    fetch_instrument: Callable[[str, int, int], dict] | None = None) -> Iterator[dict]:
+                    fetch_ms: Callable[[int, str], dict] | None = None) -> Iterator[dict]:
     """Yield every trade in [start_ms, end_ms] once.
 
     The cursor moves to the last trade's timestamp (not +1) so same-ms trades split across pages are not lost;
     duplicates are dropped by trade_id. A full page that sits in a single millisecond cannot advance the cursor, so
-    that millisecond is re-read per instrument via ``fetch_instrument``; without it (or if an instrument alone fills
-    a page) we raise rather than skip or loop.
+    that millisecond is read asc and desc via ``fetch_ms`` and accepted only if provably complete (see ``_same_ms``);
+    without ``fetch_ms``, or if completeness cannot be shown, we raise rather than skip or loop.
     """
     seen: set[str] = set()
     cursor = start_ms
@@ -49,15 +64,9 @@ def paginate_trades(fetch: Callable[[int, int], dict], start_ms: int, end_ms: in
         full = len(trades) >= count
         if full and trades[0]["timestamp"] == trades[-1]["timestamp"]:
             ms = trades[-1]["timestamp"]
-            if fetch_instrument is None:
-                raise RuntimeError(f"{count} trades share ms {ms} and no per-instrument fallback was given")
-            batch = list(trades)
-            for inst in sorted({t["instrument_name"] for t in trades}):
-                sub = fetch_instrument(inst, ms, ms)["trades"]
-                if len(sub) >= count:
-                    raise RuntimeError(f"{inst} alone has >= {count} trades at ms {ms}")
-                batch.extend(sub)
-            for t in batch:
+            if fetch_ms is None:
+                raise RuntimeError(f"{count} trades share ms {ms} and no same-ms fallback was given")
+            for t in _same_ms(fetch_ms, ms, count):
                 if t["trade_id"] not in seen:
                     seen.add(t["trade_id"])
                     yield t
@@ -79,6 +88,26 @@ def paginate_trades(fetch: Callable[[int, int], dict], start_ms: int, end_ms: in
         cursor = last
 
 
+# Option trades on Deribit (BTC and ETH) print every few seconds to minutes around the clock. A completed past day
+# whose first or last trade is more than this far from the day edge, or that has no trades at all after history
+# begins, was truncated by the API and must be retried, never stored as done.
+EDGE_TOLERANCE_MS = 60 * 60 * 1000
+HISTORY_START = date(2024, 11, 21)
+
+
+class IncompleteDay(RuntimeError):
+    pass
+
+
+def check_day_plausible(timestamps, day: date, start_ms: int, end_ms: int) -> None:
+    if len(timestamps) == 0:
+        if day >= HISTORY_START:
+            raise IncompleteDay(f"{day}: zero option trades")
+        return
+    if min(timestamps) > start_ms + EDGE_TOLERANCE_MS or max(timestamps) < end_ms - EDGE_TOLERANCE_MS:
+        raise IncompleteDay(f"{day}: trades span {min(timestamps)}..{max(timestamps)} of {start_ms}..{end_ms}")
+
+
 def find_seq_gaps(trades: pd.DataFrame) -> pd.DataFrame:
     """Missing trade_seq ranges per instrument: instrument_name, seq_from, seq_to, missing."""
     rows = []
@@ -97,9 +126,9 @@ def _fetch_trades(currency: str, kind: str, start_ms: int, end_ms: int) -> dict:
                        start_timestamp=start_ms, end_timestamp=end_ms, count=PAGE, sorting="asc")
 
 
-def _fetch_instrument_trades(instrument: str, start_ms: int, end_ms: int) -> dict:
-    return deribit.get(deribit.HISTORY, "get_last_trades_by_instrument_and_time", instrument_name=instrument,
-                       start_timestamp=start_ms, end_timestamp=end_ms, count=PAGE, sorting="asc")
+def _fetch_ms_trades(currency: str, kind: str, ms: int, sorting: str) -> dict:
+    return deribit.get(deribit.HISTORY, "get_last_trades_by_currency_and_time", currency=currency, kind=kind,
+                       start_timestamp=ms, end_timestamp=ms, count=PAGE, sorting=sorting)
 
 
 # ---------------------------------------------------------------- paths / io
@@ -149,7 +178,8 @@ def run(currency: str, kind: str, day: date, out_root: Path, force: bool = False
         return path
     s, e = _day_bounds(day)
     trades = list(paginate_trades(lambda a, b: _fetch_trades(currency, kind, a, b), s, e,
-                                  fetch_instrument=_fetch_instrument_trades))
+                                  fetch_ms=lambda ms, srt: _fetch_ms_trades(currency, kind, ms, srt)))
+    check_day_plausible([t["timestamp"] for t in trades], day, s, e)
     return _write(_trades_frame(trades), path)
 
 
@@ -292,7 +322,8 @@ def finalize(root: Path, manifest_dir: Path, gaps_csv: Path) -> int:
     gap_rows, counts, missing_n = [], {s: 0 for s in SPLITS}, {s: 0 for s in SPLITS}
     for split in SPLITS:
         for f in sorted((root / split / "trades").glob("*/option/*.parquet")):
-            df = pd.read_parquet(f, columns=["instrument_name", "trade_seq"])
+            # RF5: this direct read may touch ONLY these two columns (QA of seq continuity); never prices.
+            df = pd.read_parquet(f, columns=list(QA_COLUMNS))
             counts[split] += len(df)
             g = find_seq_gaps(df)
             if len(g):
