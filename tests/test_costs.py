@@ -9,6 +9,7 @@ from volsurface import costs
 
 D = dt.date(2025, 6, 1)
 EXP = pd.Timestamp("2025-07-01 08:00", tz="UTC")
+FRI = pd.Timestamp("2025-06-27 08:00", tz="UTC")  # Friday
 TS = int(pd.Timestamp("2025-06-01 08:00", tz="UTC").timestamp() * 1000)  # 30 days to expiry
 
 
@@ -46,9 +47,9 @@ def test_shipped_schedule_matches_contracts_yaml():
 def test_perp_fee_and_delivery():
     assert costs.perp_fee_usd(1e6, D) == pytest.approx(500.0)
     assert costs.perp_fee_usd(1e6, dt.date(2026, 12, 1)) == pytest.approx(350.0)
-    assert costs.delivery_fee_coin(2, 0.1, D) == pytest.approx(2 * 0.00015)
-    assert costs.delivery_fee_coin(2, 0.0005, D) == pytest.approx(2 * 0.125 * 0.0005)
-    assert costs.delivery_fee_coin(2, 0.0, D) == 0.0
+    assert costs.delivery_fee_coin(2, 0.1, D, FRI) == pytest.approx(2 * 0.00015)
+    assert costs.delivery_fee_coin(2, 0.0005, D, FRI) == pytest.approx(2 * 0.125 * 0.0005)
+    assert costs.delivery_fee_coin(2, 0.0, D, FRI) == 0.0
 
 
 def test_delivery_fee_raises_when_unconfirmed(tmp_path, monkeypatch):
@@ -58,7 +59,7 @@ def test_delivery_fee_raises_when_unconfirmed(tmp_path, monkeypatch):
                                   "source_url": "x", "checked": dt.date(2026, 12, 18)}]))
     monkeypatch.setattr(costs, "FEES_PATH", p)
     with pytest.raises(ValueError, match="delivery"):
-        costs.delivery_fee_coin(1, 0.1, D)
+        costs.delivery_fee_coin(1, 0.1, D, FRI)
 
 
 def test_hedge_slippage_usd():
@@ -122,3 +123,15 @@ def test_proxy_lookup_bucket_and_pooled_fallback():
     pooled = float(np.median([0.001] * 30 + [0.003] * 3))
     assert costs.proxy_lookup(df, 0.0, sig, 8 / 365) == pytest.approx(pooled)  # n = 3 < 30
     assert costs.proxy_lookup(df, 5.0, sig, T) == pytest.approx(pooled)  # outside the moneyness range
+
+
+def test_delivery_exemption_daily_vs_friday():
+    for d in ("2025-06-23", "2025-06-24", "2025-06-25", "2025-06-26", "2025-06-28", "2025-06-29"):  # not Friday
+        e = pd.Timestamp(d + " 08:00", tz="UTC")
+        assert costs.is_delivery_exempt(e)
+        assert costs.delivery_fee_coin(2, 0.1, D, e) == 0.0
+    for d in ("2025-06-27", "2025-06-13", "2025-09-26"):  # Friday weekly, monthly (last Fri), quarterly
+        e = pd.Timestamp(d + " 08:00", tz="UTC")
+        assert not costs.is_delivery_exempt(e)
+        assert costs.delivery_fee_coin(2, 0.1, D, e) == pytest.approx(2 * 0.00015)
+    assert not costs.is_delivery_exempt(pd.Timestamp("2025-06-27 08:00"))  # naive read as UTC

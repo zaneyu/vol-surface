@@ -63,12 +63,25 @@ def option_fee_coin(amount: float, price_coin: float, date) -> float:
     return min(r["option_taker"] * amount, r["option_cap"] * price_coin * amount)
 
 
-def delivery_fee_coin(amount: float, settlement_value_coin: float, date) -> float:
-    """Delivery fee in coin: ``min(rate*amount, cap*settlement_value_coin*amount)``.
+def is_delivery_exempt(expiry) -> bool:
+    """True if a BTC/ETH option expiring at ``expiry`` is exempt from the delivery fee.
 
-    Raises ValueError if the regime's delivery fee is unconfirmed (null in fees.yaml). Deribit exempts BTC/ETH daily
-    (non-Friday) options; the caller must not call this for them.
+    Deribit: "BTC/ETH Daily Options 0%", with the footnote "Daily expiry is any option that doesn't expire on a
+    Friday". So exempt means the UTC weekday of expiry is not Friday; Friday weekly/monthly/quarterly are charged.
     """
+    t = pd.Timestamp(expiry)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    return t.weekday() != 4
+
+
+def delivery_fee_coin(amount: float, settlement_value_coin: float, date, expiry) -> float:
+    """Delivery fee in coin: ``min(rate*amount, cap*settlement_value_coin*amount)``, 0.0 for exempt expiries.
+
+    ``expiry`` (UTC Timestamp) is required so the daily-option exemption is applied here (see
+    :func:`is_delivery_exempt`). Raises ValueError if the regime's delivery fee is unconfirmed (null in fees.yaml).
+    """
+    if is_delivery_exempt(expiry):
+        return 0.0
     r = regime(date)
     if r.get("delivery_rate") is None or r.get("delivery_cap") is None:
         raise ValueError(f"delivery fee not confirmed for regime effective {r['effective_from']}")
