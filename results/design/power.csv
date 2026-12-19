@@ -1,0 +1,3 @@
+endpoint,delta,mde,n_holdout,n_design,design_mean,design_mean_var30,mde_le_delta,if_lower_le_0
+vrp,0.02426889396893988,0.051193000100071724,348,318,0.014838930981240023,0.24268893968939878,False,underpowered
+straddle,0.1,0.10132565604800596,348,174,0.06980925343645943,,False,underpowered

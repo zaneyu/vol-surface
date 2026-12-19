@@ -1,0 +1,231 @@
+[rbox] job 'volsurf-design-eth' started 2026-12-19T07:49:24+00:00 in /home/ubuntu
+2026-12-19 07:49:25 [ETH] design run: smoke=False out=/home/ubuntu/vol-surface/results/design/eth stages=['select', 'models', 'fwdsens', 'snapshots', 'var30', 'gate', 'hedge', 'costs', 'power', 'inference', 'terciles', 'har', 'funding']
+2026-12-19 07:49:25 [ETH] stage select: start
+2026-12-19 07:49:25 [ETH] select: 1320 tasks on 4 process(es)
+2026-12-19 07:52:20 [ETH] select: 66/1320
+2026-12-19 07:54:13 [ETH] select: 132/1320
+2026-12-19 07:56:15 [ETH] select: 198/1320
+2026-12-19 07:58:19 [ETH] select: 264/1320
+2026-12-19 08:00:41 [ETH] select: 330/1320
+2026-12-19 08:02:52 [ETH] select: 396/1320
+2026-12-19 08:04:54 [ETH] select: 462/1320
+2026-12-19 08:07:02 [ETH] select: 528/1320
+2026-12-19 08:09:11 [ETH] select: 594/1320
+2026-12-19 08:11:29 [ETH] select: 660/1320
+2026-12-19 08:13:28 [ETH] select: 726/1320
+2026-12-19 08:15:04 [ETH] select: 792/1320
+2026-12-19 08:17:17 [ETH] select: 858/1320
+2026-12-19 08:19:23 [ETH] select: 924/1320
+2026-12-19 08:21:23 [ETH] select: 990/1320
+2026-12-19 08:23:50 [ETH] select: 1056/1320
+2026-12-19 08:26:16 [ETH] select: 1122/1320
+2026-12-19 08:28:19 [ETH] select: 1188/1320
+2026-12-19 08:30:47 [ETH] select: 1254/1320
+2026-12-19 08:32:37 [ETH] select: 1320/1320
+2026-12-19 08:32:38 [ETH] wrote selection_hourly.csv (15840 rows)
+2026-12-19 08:32:38 [ETH] wrote selection_origins.csv (10 rows)
+2026-12-19 08:32:38 [ETH] wrote selection_summary.csv (12 rows)
+2026-12-19 08:32:38 [ETH] chosen SnapshotCfg: w1_c5_da
+2026-12-19 08:32:38 [ETH] stage select: done
+2026-12-19 08:32:38 [ETH] stage models: start
+2026-12-19 08:32:38 [ETH] models: 330 tasks on 4 process(es)
+2026-12-19 08:33:24 [ETH] models: 16/330
+2026-12-19 08:33:34 [ETH] models: 32/330
+2026-12-19 08:34:11 [ETH] models: 48/330
+2026-12-19 08:34:28 [ETH] models: 64/330
+2026-12-19 08:34:56 [ETH] models: 80/330
+2026-12-19 08:35:16 [ETH] models: 96/330
+2026-12-19 08:35:31 [ETH] models: 112/330
+2026-12-19 08:35:58 [ETH] models: 128/330
+2026-12-19 08:36:15 [ETH] models: 144/330
+2026-12-19 08:36:47 [ETH] models: 160/330
+2026-12-19 08:37:08 [ETH] models: 176/330
+2026-12-19 08:37:23 [ETH] models: 192/330
+2026-12-19 08:37:57 [ETH] models: 208/330
+2026-12-19 08:38:03 [ETH] models: 224/330
+2026-12-19 08:38:51 [ETH] models: 240/330
+2026-12-19 08:39:02 [ETH] models: 256/330
+2026-12-19 08:39:51 [ETH] models: 272/330
+2026-12-19 08:39:58 [ETH] models: 288/330
+2026-12-19 08:40:49 [ETH] models: 304/330
+2026-12-19 08:40:52 [ETH] models: 320/330
+2026-12-19 08:41:07 [ETH] models: 330/330
+2026-12-19 08:41:08 [ETH] wrote models_hourly.csv (1320 rows)
+2026-12-19 08:41:08 [ETH] wrote coverage_0800.csv (330 rows)
+2026-12-19 08:41:08 [ETH] wrote models_summary.csv (4 rows)
+2026-12-19 08:41:08 [ETH] stage models: done
+2026-12-19 08:41:08 [ETH] stage fwdsens: start
+2026-12-19 08:41:23 [ETH] wrote forward_sensitivity.csv (339 rows)
+2026-12-19 08:41:23 [ETH] stage fwdsens: done
+2026-12-19 08:41:23 [ETH] stage snapshots: start
+2026-12-19 08:41:23 [ETH] snapshots: 8760 tasks on 4 process(es)
+2026-12-19 08:42:32 [ETH] snapshots: 438/8760
+2026-12-19 08:43:41 [ETH] snapshots: 876/8760
+2026-12-19 08:44:49 [ETH] snapshots: 1314/8760
+2026-12-19 08:45:58 [ETH] snapshots: 1752/8760
+2026-12-19 08:47:06 [ETH] snapshots: 2190/8760
+2026-12-19 08:48:12 [ETH] snapshots: 2628/8760
+2026-12-19 08:49:12 [ETH] snapshots: 3066/8760
+2026-12-19 08:50:08 [ETH] snapshots: 3504/8760
+2026-12-19 08:51:13 [ETH] snapshots: 3942/8760
+2026-12-19 08:52:23 [ETH] snapshots: 4380/8760
+2026-12-19 08:53:24 [ETH] snapshots: 4818/8760
+2026-12-19 08:54:24 [ETH] snapshots: 5256/8760
+2026-12-19 08:55:35 [ETH] snapshots: 5694/8760
+2026-12-19 08:56:45 [ETH] snapshots: 6132/8760
+2026-12-19 08:58:07 [ETH] snapshots: 6570/8760
+2026-12-19 08:59:10 [ETH] snapshots: 7008/8760
+2026-12-19 09:00:23 [ETH] snapshots: 7446/8760
+2026-12-19 09:01:34 [ETH] snapshots: 7884/8760
+2026-12-19 09:02:42 [ETH] snapshots: 8322/8760
+2026-12-19 09:03:42 [ETH] snapshots: 8760/8760
+2026-12-19 09:03:43 [ETH] wrote snapshots_hourly.csv (8760 rows)
+2026-12-19 09:03:43 [ETH] stage snapshots: done
+2026-12-19 09:03:43 [ETH] stage var30: start
+2026-12-19 09:03:43 [ETH] var30: 330 tasks on 4 process(es)
+2026-12-19 09:03:45 [ETH] var30: 16/330
+2026-12-19 09:03:45 [ETH] var30: 32/330
+2026-12-19 09:03:45 [ETH] var30: 48/330
+2026-12-19 09:03:45 [ETH] var30: 64/330
+2026-12-19 09:03:46 [ETH] var30: 80/330
+2026-12-19 09:03:46 [ETH] var30: 96/330
+2026-12-19 09:03:47 [ETH] var30: 112/330
+2026-12-19 09:03:47 [ETH] var30: 128/330
+2026-12-19 09:03:47 [ETH] var30: 144/330
+2026-12-19 09:03:48 [ETH] var30: 160/330
+2026-12-19 09:03:48 [ETH] var30: 176/330
+2026-12-19 09:03:48 [ETH] var30: 192/330
+2026-12-19 09:03:49 [ETH] var30: 208/330
+2026-12-19 09:03:49 [ETH] var30: 224/330
+2026-12-19 09:03:49 [ETH] var30: 240/330
+2026-12-19 09:03:50 [ETH] var30: 256/330
+2026-12-19 09:03:50 [ETH] var30: 272/330
+2026-12-19 09:03:50 [ETH] var30: 288/330
+2026-12-19 09:03:50 [ETH] var30: 304/330
+2026-12-19 09:03:51 [ETH] var30: 320/330
+2026-12-19 09:03:51 [ETH] var30: 330/330
+2026-12-19 09:03:52 [ETH] wrote vrp.csv (330 rows)
+2026-12-19 09:03:52 [ETH] stage var30: done
+2026-12-19 09:03:52 [ETH] wrote dvol_gate.csv (1 rows)
+2026-12-19 09:03:52 [ETH] DVOL gate passed: median |gap| = 2.15 vol points
+2026-12-19 09:03:52 [ETH] stage hedge: start
+2026-12-19 09:03:52 [ETH] hedge: 330 tasks on 4 process(es)
+2026-12-19 09:04:01 [ETH] hedge: 16/330
+2026-12-19 09:04:20 [ETH] hedge: 32/330
+2026-12-19 09:04:25 [ETH] hedge: 48/330
+2026-12-19 09:04:36 [ETH] hedge: 64/330
+2026-12-19 09:04:59 [ETH] hedge: 80/330
+2026-12-19 09:05:06 [ETH] hedge: 96/330
+2026-12-19 09:05:13 [ETH] hedge: 112/330
+2026-12-19 09:05:20 [ETH] hedge: 128/330
+2026-12-19 09:05:37 [ETH] hedge: 144/330
+2026-12-19 09:05:54 [ETH] hedge: 160/330
+2026-12-19 09:05:56 [ETH] hedge: 176/330
+2026-12-19 09:06:12 [ETH] hedge: 192/330
+2026-12-19 09:06:19 [ETH] hedge: 208/330
+2026-12-19 09:06:33 [ETH] hedge: 224/330
+2026-12-19 09:06:42 [ETH] hedge: 240/330
+2026-12-19 09:06:48 [ETH] hedge: 256/330
+2026-12-19 09:07:00 [ETH] hedge: 272/330
+2026-12-19 09:07:14 [ETH] hedge: 288/330
+2026-12-19 09:07:25 [ETH] hedge: 304/330
+2026-12-19 09:07:34 [ETH] hedge: 320/330
+2026-12-19 09:07:41 [ETH] hedge: 330/330
+2026-12-19 09:07:41 [ETH] wrote straddles_hedge.csv (1980 rows)
+2026-12-19 09:07:41 [ETH] wrote hedge_rules.csv (6 rows)
+2026-12-19 09:07:41 [ETH] stage hedge: done
+2026-12-19 09:07:41 [ETH] stage costs: start
+2026-12-19 09:07:41 [ETH] costs: 330 tasks on 4 process(es)
+2026-12-19 09:07:47 [ETH] costs: 16/330
+2026-12-19 09:07:57 [ETH] costs: 32/330
+2026-12-19 09:08:01 [ETH] costs: 48/330
+2026-12-19 09:08:07 [ETH] costs: 64/330
+2026-12-19 09:08:19 [ETH] costs: 80/330
+2026-12-19 09:08:23 [ETH] costs: 96/330
+2026-12-19 09:08:27 [ETH] costs: 112/330
+2026-12-19 09:08:31 [ETH] costs: 128/330
+2026-12-19 09:08:41 [ETH] costs: 144/330
+2026-12-19 09:08:49 [ETH] costs: 160/330
+2026-12-19 09:08:51 [ETH] costs: 176/330
+2026-12-19 09:08:59 [ETH] costs: 192/330
+2026-12-19 09:09:03 [ETH] costs: 208/330
+2026-12-19 09:09:11 [ETH] costs: 224/330
+2026-12-19 09:09:15 [ETH] costs: 240/330
+2026-12-19 09:09:19 [ETH] costs: 256/330
+2026-12-19 09:09:25 [ETH] costs: 272/330
+2026-12-19 09:09:33 [ETH] costs: 288/330
+2026-12-19 09:09:40 [ETH] costs: 304/330
+2026-12-19 09:09:43 [ETH] costs: 320/330
+2026-12-19 09:09:48 [ETH] costs: 330/330
+2026-12-19 09:09:48 [ETH] wrote straddles_costs.csv (990 rows)
+2026-12-19 09:09:48 [ETH] wrote costs_summary.csv (4 rows)
+2026-12-19 09:09:48 [ETH] stage costs: done
+2026-12-19 09:09:48 [ETH] stage power: start
+2026-12-19 09:09:48 [ETH] wrote power.csv (2 rows)
+2026-12-19 09:09:48 [ETH] stage power: done
+2026-12-19 09:09:48 [ETH] stage inference: start
+2026-12-19 09:10:33 [ETH] inference: lag1=0.954 calibrated phi=0.0000 n=279 coverage overlap30=0.868 ar1(raw)=0.82 -> nonoverlap_t_lower
+2026-12-19 09:10:33 [ETH] wrote inference.csv (2 rows)
+2026-12-19 09:10:33 [ETH] stage inference: done
+2026-12-19 09:10:33 [ETH] stage terciles: start
+2026-12-19 09:10:33 [ETH] wrote dvol_terciles.csv (3 rows)
+2026-12-19 09:10:33 [ETH] stage terciles: done
+2026-12-19 09:10:33 [ETH] stage har: start
+realized variance NaN for ETH_USDC over 2024-10-02 00:00:00+00:00..2024-10-03 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-03 00:00:00+00:00..2024-10-04 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-04 00:00:00+00:00..2024-10-05 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-05 00:00:00+00:00..2024-10-06 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-06 00:00:00+00:00..2024-10-07 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-07 00:00:00+00:00..2024-10-08 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-08 00:00:00+00:00..2024-10-09 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-09 00:00:00+00:00..2024-10-10 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-10 00:00:00+00:00..2024-10-11 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-11 00:00:00+00:00..2024-10-12 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-12 00:00:00+00:00..2024-10-13 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-13 00:00:00+00:00..2024-10-14 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-14 00:00:00+00:00..2024-10-15 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-15 00:00:00+00:00..2024-10-16 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-16 00:00:00+00:00..2024-10-17 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-17 00:00:00+00:00..2024-10-18 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-18 00:00:00+00:00..2024-10-19 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-19 00:00:00+00:00..2024-10-20 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-20 00:00:00+00:00..2024-10-21 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-21 00:00:00+00:00..2024-10-22 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-22 00:00:00+00:00..2024-10-23 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-23 00:00:00+00:00..2024-10-24 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-24 00:00:00+00:00..2024-10-25 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-25 00:00:00+00:00..2024-10-26 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-26 00:00:00+00:00..2024-10-27 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-27 00:00:00+00:00..2024-10-28 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-28 00:00:00+00:00..2024-10-29 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-29 00:00:00+00:00..2024-10-30 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-30 00:00:00+00:00..2024-10-31 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-10-31 00:00:00+00:00..2024-11-01 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-01 00:00:00+00:00..2024-11-02 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-02 00:00:00+00:00..2024-11-03 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-03 00:00:00+00:00..2024-11-04 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-04 00:00:00+00:00..2024-11-05 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-05 00:00:00+00:00..2024-11-06 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-06 00:00:00+00:00..2024-11-07 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-07 00:00:00+00:00..2024-11-08 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-08 00:00:00+00:00..2024-11-09 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-09 00:00:00+00:00..2024-11-10 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-10 00:00:00+00:00..2024-11-11 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-11 00:00:00+00:00..2024-11-12 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-12 00:00:00+00:00..2024-11-13 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-13 00:00:00+00:00..2024-11-14 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-14 00:00:00+00:00..2024-11-15 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-15 00:00:00+00:00..2024-11-16 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-16 00:00:00+00:00..2024-11-17 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-17 00:00:00+00:00..2024-11-18 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-18 00:00:00+00:00..2024-11-19 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-19 00:00:00+00:00..2024-11-20 00:00:00+00:00: no close at or before start
+realized variance NaN for ETH_USDC over 2024-11-20 00:00:00+00:00..2024-11-21 00:00:00+00:00: no close at or before start
+2026-12-19 09:10:38 [ETH] wrote har_qlike.csv (330 rows)
+2026-12-19 09:10:38 [ETH] wrote har_summary.csv (1 rows)
+2026-12-19 09:10:38 [ETH] stage har: done
+2026-12-19 09:10:38 [ETH] stage funding: start
+2026-12-19 09:10:38 [ETH] wrote funding.csv (9 rows)
+2026-12-19 09:10:38 [ETH] stage funding: done
+2026-12-19 09:10:38 [ETH] design run complete
+[rbox] exit=0 2026-12-19T09:10:38+00:00

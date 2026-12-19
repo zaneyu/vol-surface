@@ -1,0 +1,231 @@
+[rbox] job 'volsurf-design-btc' started 2026-12-19T05:59:21+00:00 in /home/ubuntu
+2026-12-19 05:59:22 [BTC] design run: smoke=False out=/home/ubuntu/vol-surface/results/design stages=['select', 'models', 'fwdsens', 'snapshots', 'var30', 'gate', 'hedge', 'costs', 'power', 'inference', 'terciles', 'har', 'funding']
+2026-12-19 05:59:22 [BTC] stage select: start
+2026-12-19 05:59:22 [BTC] select: 1320 tasks on 4 process(es)
+2026-12-19 06:02:51 [BTC] select: 66/1320
+2026-12-19 06:05:06 [BTC] select: 132/1320
+2026-12-19 06:07:19 [BTC] select: 198/1320
+2026-12-19 06:10:06 [BTC] select: 264/1320
+2026-12-19 06:12:59 [BTC] select: 330/1320
+2026-12-19 06:15:56 [BTC] select: 396/1320
+2026-12-19 06:18:17 [BTC] select: 462/1320
+2026-12-19 06:21:02 [BTC] select: 528/1320
+2026-12-19 06:24:36 [BTC] select: 594/1320
+2026-12-19 06:28:11 [BTC] select: 660/1320
+2026-12-19 06:32:44 [BTC] select: 726/1320
+2026-12-19 06:35:12 [BTC] select: 792/1320
+2026-12-19 06:38:01 [BTC] select: 858/1320
+2026-12-19 06:40:39 [BTC] select: 924/1320
+2026-12-19 06:43:17 [BTC] select: 990/1320
+2026-12-19 06:46:05 [BTC] select: 1056/1320
+2026-12-19 06:49:21 [BTC] select: 1122/1320
+2026-12-19 06:51:59 [BTC] select: 1188/1320
+2026-12-19 06:55:21 [BTC] select: 1254/1320
+2026-12-19 06:58:10 [BTC] select: 1320/1320
+2026-12-19 06:58:11 [BTC] wrote selection_hourly.csv (15840 rows)
+2026-12-19 06:58:12 [BTC] wrote selection_origins.csv (10 rows)
+2026-12-19 06:58:12 [BTC] wrote selection_summary.csv (12 rows)
+2026-12-19 06:58:12 [BTC] chosen SnapshotCfg: w1_c5_da
+2026-12-19 06:58:12 [BTC] stage select: done
+2026-12-19 06:58:12 [BTC] stage models: start
+2026-12-19 06:58:12 [BTC] models: 330 tasks on 4 process(es)
+2026-12-19 06:59:03 [BTC] models: 16/330
+2026-12-19 06:59:12 [BTC] models: 32/330
+2026-12-19 07:00:02 [BTC] models: 48/330
+2026-12-19 07:00:07 [BTC] models: 64/330
+2026-12-19 07:00:55 [BTC] models: 80/330
+2026-12-19 07:01:11 [BTC] models: 96/330
+2026-12-19 07:01:43 [BTC] models: 112/330
+2026-12-19 07:02:07 [BTC] models: 128/330
+2026-12-19 07:02:34 [BTC] models: 144/330
+2026-12-19 07:03:05 [BTC] models: 160/330
+2026-12-19 07:03:41 [BTC] models: 176/330
+2026-12-19 07:03:57 [BTC] models: 192/330
+2026-12-19 07:04:38 [BTC] models: 208/330
+2026-12-19 07:04:50 [BTC] models: 224/330
+2026-12-19 07:05:36 [BTC] models: 240/330
+2026-12-19 07:05:46 [BTC] models: 256/330
+2026-12-19 07:06:41 [BTC] models: 272/330
+2026-12-19 07:06:43 [BTC] models: 288/330
+2026-12-19 07:07:38 [BTC] models: 304/330
+2026-12-19 07:07:46 [BTC] models: 320/330
+2026-12-19 07:08:06 [BTC] models: 330/330
+2026-12-19 07:08:06 [BTC] wrote models_hourly.csv (1320 rows)
+2026-12-19 07:08:06 [BTC] wrote coverage_0800.csv (330 rows)
+2026-12-19 07:08:06 [BTC] wrote models_summary.csv (4 rows)
+2026-12-19 07:08:06 [BTC] stage models: done
+2026-12-19 07:08:06 [BTC] stage fwdsens: start
+2026-12-19 07:08:24 [BTC] wrote forward_sensitivity.csv (402 rows)
+2026-12-19 07:08:24 [BTC] stage fwdsens: done
+2026-12-19 07:08:24 [BTC] stage snapshots: start
+2026-12-19 07:08:24 [BTC] snapshots: 8760 tasks on 4 process(es)
+2026-12-19 07:09:52 [BTC] snapshots: 438/8760
+2026-12-19 07:11:14 [BTC] snapshots: 876/8760
+2026-12-19 07:12:37 [BTC] snapshots: 1314/8760
+2026-12-19 07:13:58 [BTC] snapshots: 1752/8760
+2026-12-19 07:15:24 [BTC] snapshots: 2190/8760
+2026-12-19 07:16:54 [BTC] snapshots: 2628/8760
+2026-12-19 07:18:19 [BTC] snapshots: 3066/8760
+2026-12-19 07:19:43 [BTC] snapshots: 3504/8760
+2026-12-19 07:21:09 [BTC] snapshots: 3942/8760
+2026-12-19 07:22:43 [BTC] snapshots: 4380/8760
+2026-12-19 07:24:04 [BTC] snapshots: 4818/8760
+2026-12-19 07:25:25 [BTC] snapshots: 5256/8760
+2026-12-19 07:27:01 [BTC] snapshots: 5694/8760
+2026-12-19 07:28:45 [BTC] snapshots: 6132/8760
+2026-12-19 07:30:13 [BTC] snapshots: 6570/8760
+2026-12-19 07:31:33 [BTC] snapshots: 7008/8760
+2026-12-19 07:33:05 [BTC] snapshots: 7446/8760
+2026-12-19 07:34:36 [BTC] snapshots: 7884/8760
+2026-12-19 07:36:03 [BTC] snapshots: 8322/8760
+2026-12-19 07:37:32 [BTC] snapshots: 8760/8760
+2026-12-19 07:37:33 [BTC] wrote snapshots_hourly.csv (8760 rows)
+2026-12-19 07:37:33 [BTC] stage snapshots: done
+2026-12-19 07:37:33 [BTC] stage var30: start
+2026-12-19 07:37:33 [BTC] var30: 330 tasks on 4 process(es)
+2026-12-19 07:37:36 [BTC] var30: 16/330
+2026-12-19 07:37:36 [BTC] var30: 32/330
+2026-12-19 07:37:36 [BTC] var30: 48/330
+2026-12-19 07:37:36 [BTC] var30: 64/330
+2026-12-19 07:37:37 [BTC] var30: 80/330
+2026-12-19 07:37:37 [BTC] var30: 96/330
+2026-12-19 07:37:38 [BTC] var30: 112/330
+2026-12-19 07:37:38 [BTC] var30: 128/330
+2026-12-19 07:37:38 [BTC] var30: 144/330
+2026-12-19 07:37:39 [BTC] var30: 160/330
+2026-12-19 07:37:39 [BTC] var30: 176/330
+2026-12-19 07:37:39 [BTC] var30: 192/330
+2026-12-19 07:37:40 [BTC] var30: 208/330
+2026-12-19 07:37:40 [BTC] var30: 224/330
+2026-12-19 07:37:40 [BTC] var30: 240/330
+2026-12-19 07:37:41 [BTC] var30: 256/330
+2026-12-19 07:37:41 [BTC] var30: 272/330
+2026-12-19 07:37:41 [BTC] var30: 288/330
+2026-12-19 07:37:42 [BTC] var30: 304/330
+2026-12-19 07:37:42 [BTC] var30: 320/330
+2026-12-19 07:37:42 [BTC] var30: 330/330
+2026-12-19 07:37:43 [BTC] wrote vrp.csv (330 rows)
+2026-12-19 07:37:43 [BTC] stage var30: done
+2026-12-19 07:37:43 [BTC] wrote dvol_gate.csv (1 rows)
+2026-12-19 07:37:43 [BTC] DVOL gate passed: median |gap| = 1.27 vol points
+2026-12-19 07:37:43 [BTC] stage hedge: start
+2026-12-19 07:37:43 [BTC] hedge: 330 tasks on 4 process(es)
+2026-12-19 07:37:55 [BTC] hedge: 16/330
+2026-12-19 07:38:15 [BTC] hedge: 32/330
+2026-12-19 07:38:23 [BTC] hedge: 48/330
+2026-12-19 07:38:31 [BTC] hedge: 64/330
+2026-12-19 07:38:58 [BTC] hedge: 80/330
+2026-12-19 07:39:05 [BTC] hedge: 96/330
+2026-12-19 07:39:16 [BTC] hedge: 112/330
+2026-12-19 07:39:25 [BTC] hedge: 128/330
+2026-12-19 07:39:40 [BTC] hedge: 144/330
+2026-12-19 07:40:01 [BTC] hedge: 160/330
+2026-12-19 07:40:03 [BTC] hedge: 176/330
+2026-12-19 07:40:21 [BTC] hedge: 192/330
+2026-12-19 07:40:30 [BTC] hedge: 208/330
+2026-12-19 07:40:43 [BTC] hedge: 224/330
+2026-12-19 07:40:55 [BTC] hedge: 240/330
+2026-12-19 07:40:59 [BTC] hedge: 256/330
+2026-12-19 07:41:13 [BTC] hedge: 272/330
+2026-12-19 07:41:27 [BTC] hedge: 288/330
+2026-12-19 07:41:42 [BTC] hedge: 304/330
+2026-12-19 07:41:53 [BTC] hedge: 320/330
+2026-12-19 07:41:56 [BTC] hedge: 330/330
+2026-12-19 07:41:56 [BTC] wrote straddles_hedge.csv (1980 rows)
+2026-12-19 07:41:56 [BTC] wrote hedge_rules.csv (6 rows)
+2026-12-19 07:41:56 [BTC] stage hedge: done
+2026-12-19 07:41:56 [BTC] stage costs: start
+2026-12-19 07:41:56 [BTC] costs: 330 tasks on 4 process(es)
+2026-12-19 07:42:03 [BTC] costs: 16/330
+2026-12-19 07:42:15 [BTC] costs: 32/330
+2026-12-19 07:42:18 [BTC] costs: 48/330
+2026-12-19 07:42:24 [BTC] costs: 64/330
+2026-12-19 07:42:38 [BTC] costs: 80/330
+2026-12-19 07:42:42 [BTC] costs: 96/330
+2026-12-19 07:42:48 [BTC] costs: 112/330
+2026-12-19 07:42:53 [BTC] costs: 128/330
+2026-12-19 07:43:01 [BTC] costs: 144/330
+2026-12-19 07:43:12 [BTC] costs: 160/330
+2026-12-19 07:43:14 [BTC] costs: 176/330
+2026-12-19 07:43:23 [BTC] costs: 192/330
+2026-12-19 07:43:28 [BTC] costs: 208/330
+2026-12-19 07:43:36 [BTC] costs: 224/330
+2026-12-19 07:43:41 [BTC] costs: 240/330
+2026-12-19 07:43:44 [BTC] costs: 256/330
+2026-12-19 07:43:52 [BTC] costs: 272/330
+2026-12-19 07:44:00 [BTC] costs: 288/330
+2026-12-19 07:44:08 [BTC] costs: 304/330
+2026-12-19 07:44:13 [BTC] costs: 320/330
+2026-12-19 07:44:15 [BTC] costs: 330/330
+2026-12-19 07:44:15 [BTC] wrote straddles_costs.csv (990 rows)
+2026-12-19 07:44:15 [BTC] wrote costs_summary.csv (4 rows)
+2026-12-19 07:44:15 [BTC] stage costs: done
+2026-12-19 07:44:15 [BTC] stage power: start
+2026-12-19 07:44:15 [BTC] wrote power.csv (2 rows)
+2026-12-19 07:44:15 [BTC] stage power: done
+2026-12-19 07:44:15 [BTC] stage inference: start
+2026-12-19 07:45:04 [BTC] inference: lag1=0.965 calibrated phi=0.0974 n=318 coverage overlap30=0.859 ar1(raw)=0.8 -> nonoverlap_t_lower
+2026-12-19 07:45:04 [BTC] wrote inference.csv (2 rows)
+2026-12-19 07:45:04 [BTC] stage inference: done
+2026-12-19 07:45:04 [BTC] stage terciles: start
+2026-12-19 07:45:04 [BTC] wrote dvol_terciles.csv (3 rows)
+2026-12-19 07:45:04 [BTC] stage terciles: done
+2026-12-19 07:45:04 [BTC] stage har: start
+realized variance NaN for BTC_USDC over 2024-10-02 00:00:00+00:00..2024-10-03 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-03 00:00:00+00:00..2024-10-04 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-04 00:00:00+00:00..2024-10-05 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-05 00:00:00+00:00..2024-10-06 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-06 00:00:00+00:00..2024-10-07 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-07 00:00:00+00:00..2024-10-08 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-08 00:00:00+00:00..2024-10-09 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-09 00:00:00+00:00..2024-10-10 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-10 00:00:00+00:00..2024-10-11 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-11 00:00:00+00:00..2024-10-12 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-12 00:00:00+00:00..2024-10-13 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-13 00:00:00+00:00..2024-10-14 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-14 00:00:00+00:00..2024-10-15 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-15 00:00:00+00:00..2024-10-16 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-16 00:00:00+00:00..2024-10-17 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-17 00:00:00+00:00..2024-10-18 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-18 00:00:00+00:00..2024-10-19 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-19 00:00:00+00:00..2024-10-20 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-20 00:00:00+00:00..2024-10-21 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-21 00:00:00+00:00..2024-10-22 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-22 00:00:00+00:00..2024-10-23 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-23 00:00:00+00:00..2024-10-24 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-24 00:00:00+00:00..2024-10-25 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-25 00:00:00+00:00..2024-10-26 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-26 00:00:00+00:00..2024-10-27 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-27 00:00:00+00:00..2024-10-28 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-28 00:00:00+00:00..2024-10-29 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-29 00:00:00+00:00..2024-10-30 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-30 00:00:00+00:00..2024-10-31 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-10-31 00:00:00+00:00..2024-11-01 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-01 00:00:00+00:00..2024-11-02 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-02 00:00:00+00:00..2024-11-03 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-03 00:00:00+00:00..2024-11-04 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-04 00:00:00+00:00..2024-11-05 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-05 00:00:00+00:00..2024-11-06 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-06 00:00:00+00:00..2024-11-07 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-07 00:00:00+00:00..2024-11-08 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-08 00:00:00+00:00..2024-11-09 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-09 00:00:00+00:00..2024-11-10 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-10 00:00:00+00:00..2024-11-11 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-11 00:00:00+00:00..2024-11-12 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-12 00:00:00+00:00..2024-11-13 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-13 00:00:00+00:00..2024-11-14 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-14 00:00:00+00:00..2024-11-15 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-15 00:00:00+00:00..2024-11-16 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-16 00:00:00+00:00..2024-11-17 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-17 00:00:00+00:00..2024-11-18 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-18 00:00:00+00:00..2024-11-19 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-19 00:00:00+00:00..2024-11-20 00:00:00+00:00: no close at or before start
+realized variance NaN for BTC_USDC over 2024-11-20 00:00:00+00:00..2024-11-21 00:00:00+00:00: no close at or before start
+2026-12-19 07:45:09 [BTC] wrote har_qlike.csv (330 rows)
+2026-12-19 07:45:09 [BTC] wrote har_summary.csv (1 rows)
+2026-12-19 07:45:09 [BTC] stage har: done
+2026-12-19 07:45:09 [BTC] stage funding: start
+2026-12-19 07:45:09 [BTC] wrote funding.csv (9 rows)
+2026-12-19 07:45:09 [BTC] stage funding: done
+2026-12-19 07:45:09 [BTC] design run complete
+[rbox] exit=0 2026-12-19T07:45:10+00:00
