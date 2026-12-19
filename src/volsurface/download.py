@@ -22,6 +22,7 @@ DAY_MS = 86_400_000
 SPLITS = ("design", "gap", "holdout", "forward")
 TRADE_COLS = ["amount", "contracts", "direction", "index_price", "instrument_name", "iv", "mark_price", "price",
               "tick_direction", "timestamp", "trade_id", "trade_seq", "block_trade_id", "combo_id"]
+DATASETS = ("trades", "candles", "dvol", "delivery", "funding")  # not forward/books, which the recorder owns
 NULLABLE_STR = ["block_trade_id", "combo_id"]
 
 
@@ -271,7 +272,7 @@ def run_day(currency: str, day: date, root: Path) -> dict:
 
 def write_manifest(root: Path, split: str, out_dir: Path | None = None) -> Path:
     root = Path(root)
-    files = sorted((root / split).rglob("*.parquet"))
+    files = sorted(f for d in DATASETS for f in (root / split / d).rglob("*.parquet"))
     manifest = {}
     for f in files:
         h = hashlib.sha256()
