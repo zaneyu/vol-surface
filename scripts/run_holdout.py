@@ -9,11 +9,15 @@ Refuses (``HoldoutLocked``) unless ``HOLDOUT_UNLOCK`` exists. Every choice is re
 - the SnapshotCfg (``selection_summary.csv``, the ``chosen`` row);
 - the hedge rule (``hedge_rules.csv``, the ``chosen`` row);
 - the inference method per endpoint (``inference.csv``, ``primary_method``);
-- delta and the holdout MDE (computed on the design variance) per endpoint (``power.csv``);
+- delta per endpoint (``power.csv``) and the holdout MDE matched to each inference method (``power_matched.csv``,
+  from scripts/prereg_power.py on design outputs only: the t-test MDE on the m non-overlapping windows for
+  nonoverlap_t_lower, power.csv's HAC/normal MDE for the bootstrap); the decision uses the frozen method's MDE and
+  power.csv's MDE is reported alongside;
 - the DVOL tercile cuts (``dvol_terciles.csv``);
 - the design DVOL gate (``dvol_gate.csv``, must have passed).
-A missing file, a missing chosen row or an unknown method stops the run. The files' sha256 are written to
-``frozen.json``; a later run against changed design outputs refuses until ``--clear-cache``.
+A missing file, a missing chosen row, an unknown or mismatched method, or a non-finite delta or frozen-method MDE stops
+the run. The files' sha256 and the data end are written to ``frozen.json``; a later run against changed design outputs
+or another data end refuses until ``--clear-cache``.
 
 Stages (outputs under ``{out}/{CUR}/``, skipped when they exist unless ``--force``; a stage that runs deletes the
 outputs of the stages downstream of it):
@@ -31,8 +35,8 @@ outputs of the stages downstream of it):
 - ``descriptive`` Entry-gap report, hedge/cost grid with raw lower bounds, DVOL-tercile split on the frozen cuts,
                   attribution sums, DVOL-gap summary.
 - ``har``         HAR-RV versus var30 under QLIKE (run_design.stage_har on the holdout starts).
-- ``forward``     Starts after HOLDOUT_LAST_START up to the data end: var30 for every start, RV/VRP only where the 30-day
-                  window ends by the data end, straddles only where they settled; plus the recorded quotes
+- ``forward``     Starts after HOLDOUT_LAST_START up to the data end: var30 for every start, RV/VRP only where the
+                  30-day window ends by the data end, straddles only where they settled by it; plus the recorded quotes
                   (``{VOLSURFACE_DATA}/forward/books/{CUR}/*.jsonl.gz``) against the spread proxy by bucket.
                   Descriptive only: no significance.
 - ``summary``     ``summary.json``: everything RESULTS.md needs, NaN written as null.
@@ -72,8 +76,8 @@ START_HOUR = rd.START_HOUR
 YEAR_S = 365 * 86400
 METHODS = ("stationary_bootstrap_lower", "nonoverlap_t_lower")
 ENDPOINTS = ("vrp", "straddle")
-FROZEN_FILES = ("selection_summary.csv", "hedge_rules.csv", "power.csv", "inference.csv", "dvol_terciles.csv",
-                "dvol_gate.csv")
+FROZEN_FILES = ("selection_summary.csv", "hedge_rules.csv", "power.csv", "power_matched.csv", "inference.csv",
+                "dvol_terciles.csv", "dvol_gate.csv")
 COST_VARIANTS = ((0.0, 1), (2.0, 1), (1.0, 5))
 PROXY_LOOKBACK_DAYS = 7
 QUALIFIERS = ("BTC", "about two years", "about 22 independent 30-day windows", "retrospective holdout",
@@ -117,7 +121,8 @@ class Frozen:
     rule: straddle.HedgeRule
     method: dict  # endpoint -> inference method
     delta: dict
-    mde: dict
+    mde: dict  # endpoint -> {method: MDE matched to it} (power_matched.csv); the frozen method's one decides
+    mde_power_csv: dict  # endpoint -> power.csv HAC/normal MDE (reported)
     n_holdout_power: int
     cuts: tuple  # (low/mid, mid/high) DVOL cuts
     design: dict  # endpoint -> in-sample design numbers (reported, not the target)
@@ -141,7 +146,7 @@ def load_frozen(design_dir: Path) -> Frozen:
     missing = [f for f in FROZEN_FILES if not (design_dir / f).exists()]
     if missing:
         raise FileNotFoundError(f"frozen design inputs missing in {design_dir}: {missing}; run scripts/run_design.py "
-                                "and commit its outputs first")
+                                "and scripts/prereg_power.py and commit their outputs first")
     read = {f: pd.read_csv(design_dir / f) for f in FROZEN_FILES}
     gate = read["dvol_gate.csv"]
     if gate.empty or not bool(gate["pass"].iloc[0]):
@@ -153,14 +158,22 @@ def load_frozen(design_dir: Path) -> Frozen:
                               else float(h["rule_value"]))
     power = read["power.csv"].set_index("endpoint")
     inf = read["inference.csv"].set_index("endpoint")
-    method, delta, mde, design = {}, {}, {}, {}
+    pm = read["power_matched.csv"].set_index("endpoint")
+    method, delta, mde, mde_hac, design = {}, {}, {}, {}, {}
     for e in ENDPOINTS:
-        if e not in power.index or e not in inf.index:
-            raise RuntimeError(f"frozen input: endpoint {e!r} missing from power.csv or inference.csv")
+        if e not in power.index or e not in inf.index or e not in pm.index:
+            raise RuntimeError(f"frozen input: endpoint {e!r} missing from power.csv, power_matched.csv or "
+                               "inference.csv")
         m = str(inf.at[e, "primary_method"])
         if m not in METHODS:
             raise RuntimeError(f"frozen input: unknown inference method {m!r} for {e}")
-        method[e], delta[e], mde[e] = m, float(power.at[e, "delta"]), float(power.at[e, "mde"])
+        if str(pm.at[e, "method"]) != m:
+            raise RuntimeError(f"frozen input: power_matched.csv method {pm.at[e, 'method']!r} for {e} is not "
+                               f"inference.csv's {m!r}; rerun scripts/prereg_power.py")
+        method[e], delta[e], mde_hac[e] = m, float(power.at[e, "delta"]), float(power.at[e, "mde"])
+        mde[e] = {k: float(pm.at[e, f"mde_{k}"]) for k in METHODS}
+        if not (np.isfinite(delta[e]) and np.isfinite(mde[e][m])):
+            raise RuntimeError(f"frozen input: non-finite delta {delta[e]} or {m} MDE {mde[e][m]} for {e}")
         design[e] = {k: inf.at[e, k] for k in ("n", "mean", "median", "boot_lower", "nonoverlap_t_lower",
                                                 "primary_lower", "decision_in_sample", "coverage_overlap30")
                      if k in inf.columns}
@@ -172,7 +185,8 @@ def load_frozen(design_dir: Path) -> Frozen:
     if rule not in straddle.hedge_rules():
         raise RuntimeError(f"frozen hedge rule {rule} is not in configs/candidates.yaml's grid")
     return Frozen(design_dir=design_dir, cfg=cfg, rule=rule, method=method, delta=delta, mde=mde,
-                  n_holdout_power=int(power.at["vrp", "n_holdout"]), cuts=cuts, design=design,
+                  mde_power_csv=mde_hac, n_holdout_power=int(power.at["vrp", "n_holdout"]), cuts=cuts,
+                  design=design,
                   sha256={f: _sha(design_dir / f) for f in FROZEN_FILES})
 
 
@@ -354,8 +368,9 @@ def stage_endpoints(h: Holdout, fz: Frozen) -> None:
         low = _lowers(x)
         method = fz.method[name]
         other = next(m for m in METHODS if m != method)
-        dec, why = _decide(low[method], fz.mde[name], fz.delta[name])
-        dec_o, why_o = _decide(low[other], fz.mde[name], fz.delta[name])
+        mde, mde_o = fz.mde[name][method], fz.mde[name][other]
+        dec, why = _decide(low[method], mde, fz.delta[name])
+        dec_o, why_o = _decide(low[other], mde_o, fz.delta[name])
         n = int(rd._finite(x).size)
         rows.append({
             "endpoint": name, "label": "retrospective holdout", "n_calendar": len(x), "n": n,
@@ -363,14 +378,16 @@ def stage_endpoints(h: Holdout, fz: Frozen) -> None:
             "lag1": rd.lag1(x), "hac_t": rd._safe(stats.hac_t, x),
             "hac_t_label": "secondary; size-distorted at this n",
             "method": method, "lower": low[method], "other_method": other, "other_lower": low[other],
-            "mde": fz.mde[name], "delta": fz.delta[name], "decision": dec, "decision_reason": why,
+            "mde": mde, "mde_label": f"matched to {method} (power_matched.csv)",
+            "mde_power_csv": fz.mde_power_csv[name],
+            "mde_other_method": mde_o, "delta": fz.delta[name], "decision": dec, "decision_reason": why,
             "decision_other_method": dec_o, "decision_other_reason": why_o,
             "design_mean_in_sample": fz.design[name].get("mean", np.nan),
             "matched_vrp_mean": rd._mean(hedge.loc[hedge["status"] == "ok", "matched_vrp"])
             if name == "straddle" and len(hedge) else np.nan,
             "note": OVERLAP_NOTE if name == "straddle" else ""})
         rd.log(h.plan, f"{name}: mean={rows[-1]['mean']:.6g} lower({method})={low[method]:.6g} "
-                       f"mde={fz.mde[name]:.6g} delta={fz.delta[name]:.6g} -> {dec} {why}")
+                       f"mde={mde:.6g} delta={fz.delta[name]:.6g} -> {dec} {why}")
     rd._write_csv(h.plan, "endpoints.csv", pd.DataFrame(rows))
 
 
@@ -590,7 +607,8 @@ def quote_summary(q: pd.DataFrame) -> pd.DataFrame:
         rows.append({"bucket": "all" if key == "all" else f"m{key[0]}_t{key[1]}",
                      "m_lo": np.nan if key == "all" else me[key[0]], "m_hi": np.nan if key == "all" else me[key[0] + 1],
                      "t_lo": np.nan if key == "all" else te[key[1]], "t_hi": np.nan if key == "all" else te[key[1] + 1],
-                     "n_quotes": len(d), "n_snapshots": d["ts"].nunique(), "n_instruments": d["instrument_name"].nunique(),
+                     "n_quotes": len(d), "n_snapshots": d["ts"].nunique(),
+                     "n_instruments": d["instrument_name"].nunique(),
                      "median_half_spread_coin": rd._med(d["half_spread"]), "median_sell_edge_coin": sell,
                      "median_buy_edge_coin": rd._med(d["buy_edge"]), "median_proxy_coin": prox,
                      "proxy_over_sell_edge": prox / sell if np.isfinite(sell) and sell > 0 else np.nan,
@@ -613,6 +631,10 @@ def stage_forward(h: Holdout, fz: Frozen) -> None:
         v.loc[inc & (v["reason"].fillna("") == ""), "reason"] = "outcome_incomplete"
     rd._write_csv(h.plan, "forward_vrp.csv", v)
     s = _straddles(fwd, fz.cfg, [(fz.rule, 1.0, 1)], "forward straddles")
+    if len(s):  # a settlement after the data end is not a complete outcome, whatever the store holds
+        late = (s["status"] == "ok") & (_ts(s["expiry"]) > h.data_end)
+        s.loc[late, "status"] = "missing"
+        s.loc[late, "reason"] = "outcome_incomplete"
     rd._write_csv(h.plan, "forward_straddles.csv", s)
     books = load_books(h.plan.currency)
     q = quote_table(books, h.plan)
@@ -622,7 +644,8 @@ def stage_forward(h: Holdout, fz: Frozen) -> None:
     ok = s[s["status"] == "ok"] if len(s) else s
     rd._write_csv(h.plan, "forward_summary.csv", pd.DataFrame([{
         "data_end": str(h.data_end), "n_starts": len(v),
-        "first_start": str(min(fwd.starts)) if fwd.starts else "", "last_start": str(max(fwd.starts)) if fwd.starts else "",
+        "first_start": str(min(fwd.starts)) if fwd.starts else "",
+        "last_start": str(max(fwd.starts)) if fwd.starts else "",
         "n_var30": int(rd._finite(v["var30"]).size) if len(v) else 0, "var30_mean_all": rd._mean(v.get("var30")),
         "n_outcome_complete": len(done), "n_vrp_complete": int(rd._finite(done["vrp"]).size) if len(done) else 0,
         "vrp_mean_complete": rd._mean(done.get("vrp")), "vrp_median_complete": rd._med(done.get("vrp")),
@@ -664,7 +687,8 @@ def stage_summary(h: Holdout, fz: Frozen) -> None:
     ep = rd._read_csv(plan, "endpoints.csv").set_index("endpoint")
     unlock = periods.REPO_ROOT / periods.UNLOCK_FILE
     out = {
-        "currency": plan.currency, "smoke": plan.smoke, "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "currency": plan.currency, "smoke": plan.smoke,
+        "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_head": rd._git_head(), "code_sha256_run_design": rd.code_sha256(),
         "run_holdout_sha256": _sha(Path(__file__).resolve()),
         "holdout_unlock": unlock.read_text().split() if unlock.exists() else None,
@@ -676,7 +700,8 @@ def stage_summary(h: Holdout, fz: Frozen) -> None:
                     "data_end": str(h.data_end)},
         "frozen": {"design_dir": str(fz.design_dir), "sha256": fz.sha256, "snapshot_cfg": rd.cfg_key(fz.cfg),
                    "hedge_rule": {"kind": fz.rule.kind, "value": fz.rule.value}, "inference_method": fz.method,
-                   "delta": fz.delta, "mde": fz.mde, "dvol_tercile_cuts": list(fz.cuts), "design_in_sample": fz.design},
+                   "delta": fz.delta, "mde_matched": fz.mde, "mde_power_csv": fz.mde_power_csv,
+                   "dvol_tercile_cuts": list(fz.cuts), "design_in_sample": fz.design},
         "primary": {"endpoint": "mean 30-day VRP (IV^2 - RV, annualized variance)", **ep.loc["vrp"].to_dict()},
         "secondary": {"endpoint": "short ATM straddle mean pnl_norm, frozen hedge rule, 1x spread, 1 tick",
                       **ep.loc["straddle"].to_dict()},
@@ -734,9 +759,11 @@ def check_cache(h: Holdout, fz: Frozen, clear: bool = False) -> None:
                            f"now {code}); rerun with --clear-cache to delete it")
     if not have:
         rd._write_manifest(plan, {"code_sha256": code, "git_head_info": rd._git_head()})
-    rec = {"design_dir": str(fz.design_dir), "sha256": fz.sha256}
-    if frozen_p.exists() and json.loads(frozen_p.read_text()).get("sha256") != fz.sha256:
-        raise RuntimeError(f"{frozen_p} records other frozen design inputs; outputs here were computed from them. "
+    rec = {"design_dir": str(fz.design_dir), "sha256": fz.sha256, "data_end": str(h.data_end)}
+    old = json.loads(frozen_p.read_text()) if frozen_p.exists() else None
+    if old is not None and (old.get("sha256") != fz.sha256 or old.get("data_end") != rec["data_end"]):
+        raise RuntimeError(f"{frozen_p} records other frozen design inputs or data end ({old.get('data_end')} vs "
+                           f"{rec['data_end']}); outputs here were computed from them. "
                            "Rerun with --clear-cache")
     plan.out.mkdir(parents=True, exist_ok=True)
     frozen_p.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")

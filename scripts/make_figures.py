@@ -1,6 +1,7 @@
 """Figures for RESULTS.md, from the design and holdout outputs only (CSVs and cached hourly snapshots; no store reads).
 
-Usage: ``python scripts/make_figures.py [--currency BTC] [--design DIR] [--holdout DIR] [--out DIR] [--smile-at STAMP]``.
+Usage: ``python scripts/make_figures.py [--currency BTC] [--design DIR] [--holdout DIR] [--out DIR]
+[--smile-at STAMP] [--only NAME ...]``.
 
 Writes ``{out}/{name}.png`` (``{name}_eth.png`` for ETH), default ``figures/``:
 
@@ -13,8 +14,9 @@ Writes ``{out}/{name}.png`` (``{name}_eth.png`` for ETH), default ``figures/``:
 - ``hedge_grid``       Mean pnl_norm per hedge rule and per cost variant, design versus holdout.
 - ``quotes_vs_proxy``  Recorded half-spread and mark - bid versus the spread proxy, by bucket (forward recorder).
 
-Holdout outputs are read only while HOLDOUT_UNLOCK exists. A figure whose inputs are missing is skipped with a logged
-warning; a figure missing only some series is drawn with what exists.
+Holdout outputs are read only while HOLDOUT_UNLOCK exists. A figure whose inputs are missing (file absent, empty file,
+no rows for it) is skipped with a logged warning; a figure missing only some series is drawn with what exists. Any
+other error propagates.
 """
 
 import argparse
@@ -70,17 +72,13 @@ class Ctx:
 
     def design_csv(self, f: str) -> pd.DataFrame:
         p = self.design / f
-        if not p.exists():
-            raise Skip(f"{p} missing")
-        return pd.read_csv(p)
+        return _read(p)
 
     def holdout_csv(self, f: str) -> pd.DataFrame:
         if not periods.is_unlocked():
             raise Skip("holdout locked (no HOLDOUT_UNLOCK): holdout outputs are not read")
         p = self.holdout / f
-        if not p.exists():
-            raise Skip(f"{p} missing")
-        return pd.read_csv(p)
+        return _read(p)
 
     def maybe(self, fn, f: str) -> pd.DataFrame | None:
         try:
@@ -88,6 +86,16 @@ class Ctx:
         except Skip as e:
             warn(str(e))
             return None
+
+
+def _read(p: Path) -> pd.DataFrame:
+    """The CSV at p; Skip if it is missing or has no columns."""
+    if not p.exists():
+        raise Skip(f"{p} missing")
+    try:
+        return pd.read_csv(p)
+    except pd.errors.EmptyDataError:
+        raise Skip(f"{p} is empty") from None
 
 
 def _ts(s) -> pd.Series:
@@ -333,9 +341,6 @@ def main(currency: str = "BTC", design=None, holdout=None, out=None, smile_at=No
             fig = DRAW[name](ctx, None)
         except Skip as e:
             warn(f"skipped {name}: {e}")
-            continue
-        except (OSError, KeyError, ValueError, pickle.UnpicklingError, pd.errors.EmptyDataError) as e:
-            warn(f"skipped {name}: {type(e).__name__}: {e}")
             continue
         fig.savefig(ctx.name(name), dpi=130, bbox_inches="tight")
         plt.close(fig)

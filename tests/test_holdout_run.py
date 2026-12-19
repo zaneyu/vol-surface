@@ -8,6 +8,7 @@ import gzip
 import importlib.util
 import json
 import math
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +30,7 @@ def _load(name):
 
 
 run_holdout = _load("run_holdout")
+prereg_power = _load("prereg_power")
 HOLDOUT_SHIFT = (periods.HOLDOUT_START - periods.DESIGN_START).days  # 365
 FORWARD_SHIFT = (periods.HOLDOUT_LAST_START + pd.Timedelta(days=2) - periods.DESIGN_START - pd.Timedelta(days=1)).days
 DECISIONS = {"premium", "no_evidence", "underpowered", "undetermined"}
@@ -102,6 +104,10 @@ def test_holdout_run_and_figures(locked, monkeypatch):
     assert periods.is_unlocked()
     with pytest.raises(FileNotFoundError, match="frozen design inputs missing"):
         run_holdout.main(smoke=True, out=locked / "other", design=locked / "no-design")
+    with pytest.raises(FileNotFoundError, match="power_matched.csv"):
+        run_holdout.main(smoke=True, out=locked / "other", design=design)
+    prereg_power.main(design=design)
+    pm = pd.read_csv(design / "power_matched.csv").set_index("endpoint")
 
     assert run_holdout.main(smoke=True, out=hold, design=design) == 0
     out = hold / "BTC"
@@ -119,8 +125,14 @@ def test_holdout_run_and_figures(locked, monkeypatch):
     chosen = rules[rules["chosen"]].iloc[0]
     assert s["frozen"]["hedge_rule"]["kind"] == chosen["rule_kind"]
     assert s["frozen"]["inference_method"]["vrp"] == pd.read_csv(design / "inference.csv")["primary_method"].iloc[0]
-    assert s["frozen"]["delta"]["vrp"] == pytest.approx(
-        pd.read_csv(design / "power.csv").set_index("endpoint").at["vrp", "delta"])
+    power = pd.read_csv(design / "power.csv").set_index("endpoint")
+    assert s["frozen"]["delta"]["vrp"] == pytest.approx(power.at["vrp", "delta"])
+    for k, e in (("primary", "vrp"), ("secondary", "straddle")):
+        assert s[k]["mde"] == pytest.approx(pm.at[e, "mde_matched"])
+        assert s[k]["mde_power_csv"] == pytest.approx(power.at[e, "mde"])
+        assert s[k]["mde_other_method"] == pytest.approx(pm.at[e, f"mde_{s[k]['other_method']}"])
+    if pm.at["vrp", "method"] == "nonoverlap_t_lower":
+        assert s["primary"]["mde"] != pytest.approx(power.at["vrp", "mde"])
 
     vrp = pd.read_csv(out / "vrp.csv")
     assert len(vrp) == 3 and np.isfinite(vrp["vrp"]).all()
@@ -146,10 +158,44 @@ def test_holdout_run_and_figures(locked, monkeypatch):
     assert np.isfinite(fq.at["all", "median_proxy_coin"])
     assert s["forward"]["n_book_snapshots"] == 2
 
-    # resume: every stage skipped, outputs untouched
+    # resume: every stage skipped, outputs untouched; another data end refuses
     mtime = (out / "summary.json").stat().st_mtime_ns
     assert run_holdout.main(smoke=True, out=hold, design=design) == 0
     assert (out / "summary.json").stat().st_mtime_ns == mtime
+    with pytest.raises(RuntimeError, match="data end"):
+        run_holdout.main(smoke=True, out=hold, design=design, data_end="2026-12-18")
+
+    # a data end before the second forward window closes: that window's RV/VRP and its straddle are incomplete
+    early = locked / "early"
+    assert run_holdout.main(smoke=True, out=early, design=design, stages=["snapshots", "forward"],
+                            data_end="2026-12-18") == 0
+    fv = pd.read_csv(early / "BTC" / "forward_vrp.csv").set_index("at")
+    first, second = fv.index  # 2026-11-15 (window ends 12-15) and 2026-11-20 (ends 12-20)
+    assert bool(fv.at[first, "outcome_complete"]) and np.isfinite(fv.at[first, "vrp"])
+    assert not bool(fv.at[second, "outcome_complete"]) and np.isnan(fv.at[second, "vrp"])
+    assert np.isnan(fv.at[second, "rv"]) and fv.at[second, "reason"] == "outcome_incomplete"
+    assert np.isfinite(fv.at[second, "var30"])
+    fs = pd.read_csv(early / "BTC" / "forward_straddles.csv").set_index("at")
+    assert fs.at[first, "status"] == "ok"
+    assert fs.at[second, "status"] == "missing" and fs.at[second, "reason"] == "outcome_incomplete"
+    fsum = pd.read_csv(early / "BTC" / "forward_summary.csv").iloc[0]
+    assert fsum["n_outcome_complete"] == 1 and fsum["n_straddle_settled"] == 1
+
+    # frozen MDE checks: non-finite, or a method that disagrees with inference.csv, refuse
+    bad = locked / "bad-design"
+    bad.mkdir()
+    for f in run_holdout.FROZEN_FILES:
+        shutil.copy(design / f, bad / f)
+    pmb = pm.copy()
+    pmb.loc["vrp", f"mde_{pmb.at['vrp', 'method']}"] = np.nan
+    pmb.reset_index().to_csv(bad / "power_matched.csv", index=False)
+    with pytest.raises(RuntimeError, match="non-finite"):
+        run_holdout.load_frozen(bad)
+    pmb = pm.copy()
+    pmb.loc["vrp", "method"] = next(m for m in run_holdout.METHODS if m != pm.at["vrp", "method"])
+    pmb.reset_index().to_csv(bad / "power_matched.csv", index=False)
+    with pytest.raises(RuntimeError, match="prereg_power"):
+        run_holdout.load_frozen(bad)
 
     pytest.importorskip("matplotlib")
     make_figures = _load("make_figures")
@@ -183,3 +229,40 @@ def test_decide_non_finite_is_undetermined():
     assert dec == "undetermined" and "finite" in why
     assert run_holdout._decide(0.1, 0.01, 0.02) == ("premium", "")
     assert math.isnan(run_holdout._lowers(pd.Series([1.0, np.nan, 2.0]))["nonoverlap_t_lower"])
+
+
+def test_prereg_power_matched_mde(tmp_path, monkeypatch):
+    """Planted design outputs: the non-overlap t MDE is (t_.95 + t_.80; df 11) * sd / sqrt(12) on the finite design
+    values (348 holdout days -> 12 windows); the bootstrap endpoint keeps power.csv's MDE."""
+    monkeypatch.setattr(periods, "REPO_ROOT", tmp_path)
+    d = tmp_path / "results" / "design"
+    d.mkdir(parents=True)
+    x = np.random.default_rng(3).normal(0.02, 0.05, 300)
+    vrp = np.concatenate([x, [np.nan] * 5])
+    pd.DataFrame({"at": range(len(vrp)), "vrp": vrp}).to_csv(d / "vrp.csv", index=False)
+    y = np.random.default_rng(4).normal(0.1, 0.3, 50)
+    rows = [{"at": i, "rule_kind": "interval", "rule_value": 4, "mult": 1.0, "ticks": 1, "status": "ok",
+             "pnl_norm": v} for i, v in enumerate(y)]
+    rows += [{"at": i, "rule_kind": "interval", "rule_value": 4, "mult": 2.0, "ticks": 1, "status": "ok",
+              "pnl_norm": 99.0} for i in range(5)]
+    rows += [{"at": i, "rule_kind": "band", "rule_value": 0.1, "mult": 1.0, "ticks": 1, "status": "ok",
+              "pnl_norm": -99.0} for i in range(5)]
+    pd.DataFrame(rows).to_csv(d / "straddles_hedge.csv", index=False)
+    pd.DataFrame({"rule_kind": ["interval", "band"], "rule_value": [4, 0.1], "chosen": [True, False]}).to_csv(
+        d / "hedge_rules.csv", index=False)
+    pd.DataFrame({"endpoint": ["vrp", "straddle"], "delta": [0.03, 0.1], "mde": [0.004, 0.02]}).to_csv(
+        d / "power.csv", index=False)
+    pd.DataFrame({"endpoint": ["vrp", "straddle"],
+                  "primary_method": ["nonoverlap_t_lower", "stationary_bootstrap_lower"]}).to_csv(
+        d / "inference.csv", index=False)
+    assert prereg_power.m_holdout(348) == 12 and prereg_power.m_holdout(330) == 11
+    assert prereg_power.main() == d / "power_matched.csv"
+    pm = pd.read_csv(d / "power_matched.csv").set_index("endpoint")
+    assert pm.at["vrp", "m_holdout"] == 12 and pm.at["vrp", "n_design"] == 300
+    assert pm.at["vrp", "mde_matched"] == pytest.approx(2.6714148 * np.std(x, ddof=1) / math.sqrt(12), rel=1e-6)
+    assert pm.at["vrp", "mde_matched"] == pm.at["vrp", "mde_nonoverlap_t_lower"]
+    assert pm.at["vrp", "mde_stationary_bootstrap_lower"] == pytest.approx(0.004)
+    assert pm.at["straddle", "n_design"] == 50 and pm.at["straddle", "mde_matched"] == pytest.approx(0.02)
+    assert pm.at["straddle", "mde_nonoverlap_t_lower"] == pytest.approx(
+        2.6714148 * np.std(y, ddof=1) / math.sqrt(12), rel=1e-6)
+    assert np.isnan(prereg_power.mde_nonoverlap_t(1.0, 1))
