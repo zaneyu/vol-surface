@@ -82,3 +82,31 @@ def test_dvol_gap_aligns_on_index():
     g = mfiv.dvol_gap(v, d)
     assert list(g.index) == list(i[1:])
     assert np.allclose(g.to_numpy(), [100 * 0.5 - 58.0, 100 * 0.4 - 51.0])
+
+
+def test_vix_correction_term_applied_off_grid():
+    T = 30 / 365
+    K = np.array([80.0, 90.0, 95.0, 105.0, 110.0])
+    put = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    call = np.array([6.0, 7.0, 8.0, 9.0, 10.0])
+    F = 100.0  # K0 = 95 < F
+    Q = np.array([1.0, 2.0, 0.5 * (3.0 + 8.0), 9.0, 10.0])
+    dK = np.array([10.0, 7.5, 7.5, 7.5, 5.0])
+    expect = 2 / T * np.sum(dK / K**2 * Q) - (F / 95.0 - 1) ** 2 / T
+    var, _ = mfiv._vix_sum(K, put, call, F, T)
+    assert abs(var - expect) < 1e-12
+    assert (F / 95.0 - 1) ** 2 / T > 0
+
+
+def test_exact_30d_expiry_used_directly():
+    snap = snap_for([20, 30], [0.6])
+    v = mfiv.var30(snap, AT)
+    assert v is not None and abs(v - 0.36) / 0.36 < 0.005
+    assert snap.coverage["var30"] == "ok"
+
+
+def test_success_overwrites_stale_reason():
+    snap = snap_for([20, 40], [0.6])
+    snap.coverage["var30"] = "no_bracket"
+    assert mfiv.var30(snap, AT) is not None
+    assert snap.coverage["var30"] == "ok"
