@@ -197,7 +197,7 @@ own design afterwards.
   parity. The `iv` comparison is reported as the implied forward
   discrepancy, with a tolerance of 0.5% of F.
 - **Forward per expiry:**
-  1. For quarterly expiries, use the matching future's price at the same
+  1. If a dated future (daily, weekly, monthly or quarterly) expires with the option, use its price at the same
      minute.
      Expired futures' 1-minute candles are available; this was verified for
      BTC-27DEC24.
