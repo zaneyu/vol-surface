@@ -15,9 +15,10 @@ frozen before the holdout was unlocked.
 
 What the project contains:
 - **Surface construction.**
-  - SVI, SSVI, SABR and spline fits to Deribit trade prints, hourly. They
-    are compared out of sample on the next hour's prints, with
-    butterfly/calendar arbitrage checks.
+  - SVI, SSVI, SABR and spline fits to Deribit trade prints. Only SSVI is
+    fitted hourly; the four-model comparison ran at 08:00 on 330 design
+    days, out of sample on the next hour's prints, with butterfly/calendar
+    arbitrage checks.
   - A trade-window and weighting configuration selected on rolling monthly
     origins.
   - Forwards from futures, put-call parity or the perp basis.
@@ -40,16 +41,31 @@ Python 3.13 locally (3.12 works with `PYTHONPATH=src`). Data comes from
 Deribit's public API and is stored under `$VOLSURFACE_DATA`.
 
 ```bash
-pip install -e .[dev]
-python -m volsurface.download run --start 2024-11-20      # option trades, candles, DVOL, funding, delivery
+pip install -e ".[dev,viz]"
+python -m volsurface.download run --start 2024-11-20 --end 2026-12-18   # option trades, candles, DVOL, funding, delivery
 python -m volsurface.download finalize                    # manifests + trade_seq gap report
+python scripts/check_candles.py                           # every USDC/perp candle file has 1440 rows; exits nonzero otherwise
 python scripts/run_design.py --currency BTC --processes 4 # design period: selection, power, inference
 python scripts/prereg_power.py --currency BTC             # method-matched MDE, size under skew
-python scripts/unlock_holdout.py                          # only after PREREGISTRATION.md is committed
+python scripts/unlock_holdout.py                          # skip on a re-run: the unlock is already committed (HOLDOUT_UNLOCK)
 python scripts/run_holdout.py --currency BTC --processes 4
 python scripts/make_figures.py --currency BTC
+# ETH (descriptive only)
+python scripts/run_design.py --currency ETH --processes 4
+python scripts/prereg_power.py --currency ETH
+python scripts/run_holdout.py --currency ETH --processes 4
+python scripts/make_figures.py --currency ETH
 pytest && ruff check src tests scripts
 ```
+
+Runtime on 4 cores: the design run takes about 1 h 45 min per currency and the
+holdout run about 35 min. `--clear-cache` deletes the hourly cache and the
+outputs downstream of it, but keeps the select, models and fwdsens CSVs.
+
+The design cache is keyed on the code hash (`code_sha256` over `src/`,
+`scripts/run_design.py` and `configs/candidates.yaml`), not on the git HEAD.
+The `main()` docstring in `run_design.py` mentions matching the git HEAD; that
+is out of date, and the file is not edited because it is hash-locked.
 
 `scripts/record_books.py` runs as a service and snapshots Deribit option
 books every 5 minutes. Its data validates the spread proxy in the forward

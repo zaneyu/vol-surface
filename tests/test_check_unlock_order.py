@@ -7,7 +7,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_unlock_order.p
 
 def git(repo, *args):
     return subprocess.run(
-        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=repo, capture_output=True, text=True, check=True
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args],
+        cwd=repo, capture_output=True, text=True, check=True,
     ).stdout.strip()
 
 

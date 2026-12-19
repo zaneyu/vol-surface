@@ -8,8 +8,9 @@
 # option_taker / option_cap: "0.03% of the underlying (0.0003 BTC) per option contract ... capped at 12.5% of the
 #   option's price", unchanged across every snapshot.
 # delivery_rate / delivery_cap: "BTC/ETH Options 0.015% - this fee can never be higher than 12.5% of the option's
-#   value", unchanged across every snapshot. BTC/ETH Daily Options (non-Friday expiries) are exempt (0%); the
-#   caller must skip delivery_fee_coin for those.
+#   value", unchanged across every snapshot. BTC/ETH Daily Options (non-Friday expiries) are exempt (0%);
+#   costs.delivery_fee_coin applies the exemption itself (via costs.is_delivery_exempt, given the expiry) and
+#   returns 0.0 for those, so callers need not skip them.
 # perp_taker: BTC/ETH Futures & Perpetual taker. 0.05% in every snapshot 2025-04-15..2025-11-14 ("BTC Futures &
 #   Perpetual 0.00% 0.05%", later "Standard ... 0 / 5"). The 2026-09-15 snapshot lists 3.5 bps as the "upcoming"
 #   Standard fee; the 2026-10-22 snapshot lists it as "current". The exact switch date is not published in any
