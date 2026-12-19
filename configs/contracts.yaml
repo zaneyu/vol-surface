@@ -1,0 +1,12 @@
+# Contract specs, checked 2026-12-18 via get_instrument.
+BTC-PERPETUAL:
+  tick_usd: 0.5
+  contract_usd: 10
+  taker_fee: 0.00035
+ETH-PERPETUAL:
+  tick_usd: 0.05
+  contract_usd: 1
+  taker_fee: 0.00035
+options:
+  taker_fee_underlying: 0.0003   # of underlying per contract
+  tick_coin: 0.0001
