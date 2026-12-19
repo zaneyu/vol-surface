@@ -9,3 +9,5 @@ data/
 .DS_Store
 results/design/cache/
 results/design_smoke/
+results/holdout/cache/
+results/holdout_smoke/
