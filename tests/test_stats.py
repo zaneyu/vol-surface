@@ -59,8 +59,8 @@ def test_coverage_iid_near_95():
 
 
 def test_coverage_overlap_runs():
-    cov = stats.coverage_sim(0.5, n=330, n_sims=100, seed=1, overlap=30)
-    assert 0.0 <= cov <= 1.0
+    cov = stats.coverage_sim(0.5, n=330, n_sims=100, seed=1, overlap=30, n_boot=500)
+    assert 0.0 <= cov < 0.95  # block bootstrap undercovers on overlapping windows (about 0.87)
 
 
 def test_nonoverlap_t_lower_planted():
@@ -80,3 +80,9 @@ def test_decide_table():
     assert stats.decide(-0.1, 1.0, 1.0) == "no_evidence"
     assert stats.decide(-0.1, 2.0, 1.0) == "underpowered"
     assert stats.decide(0.0, 2.0, 1.0) == "underpowered"
+
+
+@pytest.mark.parametrize("args", [(np.nan, 1.0, 1.0), (-0.1, np.nan, 1.0), (-0.1, 1.0, np.nan), (np.inf, 1.0, 1.0)])
+def test_decide_rejects_non_finite(args):
+    with pytest.raises(ValueError, match="finite"):
+        stats.decide(*args)

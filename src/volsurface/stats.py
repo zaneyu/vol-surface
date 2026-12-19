@@ -110,7 +110,12 @@ def nonoverlap_t_lower(x_daily, window: int = 30) -> float:
 
 
 def decide(lower: float, mde: float, delta: float) -> Literal["premium", "no_evidence", "underpowered"]:
-    """Pre-registered rule: premium if lower > 0; else no_evidence if mde <= delta; else underpowered."""
+    """Pre-registered rule: premium if lower > 0; else no_evidence if mde <= delta; else underpowered.
+
+    Raises ValueError if any argument is non-finite (e.g. a failed or too-short series): the caller must handle it.
+    """
+    if not (np.isfinite(lower) and np.isfinite(mde) and np.isfinite(delta)):
+        raise ValueError(f"decide needs finite inputs, got lower={lower}, mde={mde}, delta={delta}")
     if lower > 0:
         return "premium"
     return "no_evidence" if mde <= delta else "underpowered"
