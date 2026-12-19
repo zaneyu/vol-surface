@@ -32,8 +32,10 @@ Stages run in this order; each writes CSVs under the output directory and is ski
 Every read goes through ``volsurface.store`` (lock-checked); no range ends after DESIGN_OUTCOME_END or starts after
 DESIGN_LAST_START. ``--smoke`` shrinks everything (three start days, no pool, few simulations).
 
-A stage that runs deletes the outputs of every later stage. The cache carries ``manifest.json`` (git HEAD, a hash of
-configs/candidates.yaml, the hourly cfg); a mismatch stops the run unless ``--clear-cache`` deletes the cache.
+A stage that runs deletes the outputs of every stage that depends on it (``DEPENDS``). The cache carries
+``manifest.json``: ``code_sha256`` (src/volsurface/**/*.py, this script, configs/candidates.yaml), the hourly cfg and
+an informational git HEAD. A code mismatch stops the run unless ``--clear-cache`` deletes the cache, which also
+deletes the outputs of the snapshots stage and everything downstream of it.
 """
 
 import argparse
@@ -75,8 +77,9 @@ EXIT_GATE = 3
 SCORED_MIN_FRAC = 0.95
 EXCLUSION_RULE = ("a cfg is excluded if its n_scored is below 95% of the best cfg's n_scored over the same hours; "
                   "the survivors are ranked by median OOS SSVI IV RMSE over hours where every survivor scored")
-PHI_CAL_N = 200_000
-PHI_CAL_BURN = 2_000
+PHI_CAL_PATHS = 200
+PHI_CAL_BURN = 500  # AR(1) burn-in; the time constant at phi = 0.99 is 100 days
+HEDGE_MIN_FRAC = 0.95
 SCRIPT_REPO = Path(__file__).resolve().parents[1]
 
 STAGES = ("select", "models", "fwdsens", "snapshots", "var30", "gate", "hedge", "costs", "power", "inference",
@@ -98,6 +101,15 @@ OUTPUTS = {
     "funding": ("funding.csv",),
 }
 
+
+# Which stages read which stages' outputs (gate reads var30; post-gate stages are also gated by it).
+DEPENDS = {
+    "select": (), "models": ("select",), "fwdsens": ("select",), "snapshots": ("select",), "var30": ("snapshots",),
+    "gate": ("var30",), "hedge": ("select", "snapshots", "gate"), "costs": ("hedge",), "power": ("var30", "hedge"),
+    "inference": ("var30", "hedge", "power"), "terciles": ("var30", "hedge"), "har": ("var30",),
+    "funding": ("hedge", "costs"),
+}
+EXTRA_OUTPUTS = {"gate": ("dvol_investigation.md",)}
 
 # ---------------------------------------------------------------------------------------------------- plan
 
@@ -613,8 +625,9 @@ def require_hourly(plan: Plan, cfg: SnapshotCfg, vrp: bool = False) -> None:
         if got - {key}:
             raise RuntimeError(f"{p} was built with cfg {sorted(got)}, but the chosen cfg is {key}; rerun with --force")
     rec = _manifest(plan).get("hourly_cfg")
-    if rec not in (None, key):
-        raise RuntimeError(f"hourly cache {plan.cache} holds cfg {rec}, chosen is {key}; rerun with --clear-cache")
+    if rec != key:
+        raise RuntimeError(f"hourly cache {plan.cache} holds cfg {rec}, chosen is {key}: rerun the snapshots stage "
+                           "(after --clear-cache if the cfg changed)")
 
 
 class HourCache:
@@ -838,23 +851,33 @@ def stage_hedge(plan: Plan) -> None:
     rules = straddle.hedge_rules()
     df = _run_straddles(plan, [(r, 1.0, 1) for r in rules], "hedge")
     _write_csv(plan, "straddles_hedge.csv", df)
+    s, keep, common = rank_rules(df, rules)
+    if not common:
+        log(plan, f"hedge: EMPTY common start set (surviving rules {keep}); no rule chosen")
+    _write_csv(plan, "hedge_rules.csv", s)
+
+
+def rank_rules(df: pd.DataFrame, rules: list) -> tuple[pd.DataFrame, list, set]:
+    """(summary, surviving rules, common starts). Rules that completed on < HEDGE_MIN_FRAC of the best rule's starts
+    are excluded; the survivors are ranked by median pnl_norm on the starts where all of them completed."""
     sel = {r: df[(df["rule_kind"] == r.kind) & (df["rule_value"] == r.value)] for r in rules}
-    common = set(plan.starts)
-    for d in sel.values():
-        common &= set(_ts(d.loc[d["status"] == "ok", "at"]))
+    ok = {r: set(_ts(d.loc[d["status"] == "ok", "at"])) if len(d) else set() for r, d in sel.items()}
+    top = max((len(v) for v in ok.values()), default=0)
+    keep = [r for r in rules if top > 0 and len(ok[r]) >= HEDGE_MIN_FRAC * top]
+    common = set.intersection(*(ok[r] for r in keep)) if keep else set()
     summ = []
     for r, d in sel.items():
-        c = d[(d["status"] == "ok") & _ts(d["at"]).isin(common)] if len(d) else d
-        summ.append({"rule_kind": r.kind, "rule_value": r.value, **_rule_summary(d), "n_common": len(common),
-                     "median_pnl_norm_common": _med(c.get("pnl_norm")),
-                     "mean_pnl_norm_common": _mean(c.get("pnl_norm"))})
+        c = d[(d["status"] == "ok") & _ts(d["at"]).isin(common)] if len(d) and r in keep else d.iloc[0:0]
+        summ.append({"rule_kind": r.kind, "rule_value": r.value, **_rule_summary(d), "excluded": r not in keep,
+                     "n_common": len(common), "median_pnl_norm_common": _med(c.get("pnl_norm")),
+                     "mean_pnl_norm_common": _mean(c.get("pnl_norm")),
+                     "exclusion_rule": "a rule is excluded if it completed on < 95% as many starts as the best rule; "
+                                       "survivors are ranked by median pnl_norm on starts where all of them completed"})
     s = pd.DataFrame(summ)
     s["chosen"] = False
     if s["median_pnl_norm_common"].notna().any():
         s.loc[s["median_pnl_norm_common"].idxmax(), "chosen"] = True
-    else:
-        log(plan, "hedge: no straddle completed; no rule chosen")
-    _write_csv(plan, "hedge_rules.csv", s)
+    return s, keep, common
 
 
 def chosen_rule(plan: Plan) -> straddle.HedgeRule | None:
@@ -949,41 +972,50 @@ def lag1(x: pd.Series) -> float:
     return float(np.corrcoef(p[m], q[m])[0, 1])
 
 
-def _overlap_lag1(phi: float, e: np.ndarray, overlap: int) -> float:
-    """Lag-1 autocorrelation of the ``overlap``-day rolling mean of a daily AR(1)(phi) driven by innovations e."""
-    z = lfilter([1.0], [1.0, -phi], e)[PHI_CAL_BURN:]
-    c = np.cumsum(np.concatenate([[0.0], z]))
-    m = (c[overlap:] - c[:-overlap]) / overlap
-    return float(np.corrcoef(m[:-1], m[1:])[0, 1])
+def _mean_sample_lag1(phi: float, e: np.ndarray, overlap: int) -> float:
+    """Mean over rows of the sample lag-1 autocorrelation (the ``lag1`` estimator) of the ``overlap``-day rolling mean
+    of a daily AR(1)(phi), each row driven by its innovations in ``e`` after PHI_CAL_BURN burn-in days."""
+    z = lfilter([1.0], [1.0, -phi], e, axis=1)[:, PHI_CAL_BURN:]
+    c = np.cumsum(np.pad(z, ((0, 0), (1, 0))), axis=1)
+    m = (c[:, overlap:] - c[:, :-overlap]) / overlap
+    p, q = m[:, :-1], m[:, 1:]
+    p = p - p.mean(axis=1, keepdims=True)
+    q = q - q.mean(axis=1, keepdims=True)
+    r = (p * q).sum(axis=1) / np.sqrt((p * p).sum(axis=1) * (q * q).sum(axis=1))
+    return float(r.mean())
 
 
-def calibrate_phi(target: float, overlap: int = 30, n: int = PHI_CAL_N, seed: int = 0) -> tuple[float, float]:
-    """(phi, achieved): the daily AR(1) phi in [0, 0.99] whose ``overlap``-day rolling mean has lag-1 autocorrelation
-    ``target``, by bisection on one long seeded path (common innovations, so the map is monotone). Clipped to the
-    ends: a target at or below the phi = 0 value (about (overlap - 1) / overlap) gives 0; NaN target gives 0."""
-    e = np.random.default_rng(seed).standard_normal(n + PHI_CAL_BURN + overlap)
+def calibrate_phi(target: float, n: int, overlap: int = 30, paths: int = PHI_CAL_PATHS,
+                  seed: int = 0) -> tuple[float, float]:
+    """(phi, achieved): the daily AR(1) phi in [0, 0.99] whose ``overlap``-day rolling mean, observed for ``n`` days,
+    has MEAN SAMPLE lag-1 autocorrelation ``target`` (the design statistic is a sample lag-1 at that n, biased below
+    the population value). Bisection over ``paths`` seeded paths of length n + overlap - 1 with common innovations
+    across phi, so the map is monotone. A target at or below the phi = 0 value, or a NaN target, gives 0; one at or
+    above the phi = 0.99 value gives 0.99."""
+    e = np.random.default_rng(seed).standard_normal((paths, PHI_CAL_BURN + n + overlap - 1))
     lo, hi = 0.0, 0.99
-    if not np.isfinite(target) or target <= _overlap_lag1(lo, e, overlap):
-        return lo, _overlap_lag1(lo, e, overlap)
-    if target >= _overlap_lag1(hi, e, overlap):
-        return hi, _overlap_lag1(hi, e, overlap)
-    for _ in range(40):
+    f_lo, f_hi = _mean_sample_lag1(lo, e, overlap), _mean_sample_lag1(hi, e, overlap)
+    if not np.isfinite(target) or target <= f_lo:
+        return lo, f_lo
+    if target >= f_hi:
+        return hi, f_hi
+    for _ in range(30):
         mid = 0.5 * (lo + hi)
-        if _overlap_lag1(mid, e, overlap) < target:
+        if _mean_sample_lag1(mid, e, overlap) < target:
             lo = mid
         else:
             hi = mid
     phi = 0.5 * (lo + hi)
-    return phi, _overlap_lag1(phi, e, overlap)
+    return phi, _mean_sample_lag1(phi, e, overlap)
 
 
 def stage_inference(plan: Plan) -> None:
     ser = _series(plan)
     vrp = ser["vrp"][0]
     phi_raw = lag1(vrp)
-    phi_cal, phi_cal_lag1 = calibrate_phi(phi_raw)
-    phi_ar1 = float(np.clip(phi_raw, -0.99, 0.99)) if np.isfinite(phi_raw) else 0.0
     n = int(_finite(vrp).size)
+    phi_cal, phi_cal_lag1 = calibrate_phi(phi_raw, n) if n >= 3 else (0.0, float("nan"))
+    phi_ar1 = float(np.clip(phi_raw, -0.99, 0.99)) if np.isfinite(phi_raw) else 0.0
     if n >= 3:
         cov30 = stats.coverage_sim(phi_cal, n=n, n_sims=plan.n_sims, overlap=30, n_boot=plan.n_boot)
         cov1 = stats.coverage_sim(phi_ar1, n=n, n_sims=plan.n_sims, overlap=None, n_boot=plan.n_boot)
@@ -1006,7 +1038,7 @@ def stage_inference(plan: Plan) -> None:
         except ValueError:
             dec = "undefined"
         rows.append({"endpoint": name, "label": "in-sample (design)", "lag1_vrp": phi_raw,
-                     "phi_calibrated_overlap30": phi_cal, "sim_lag1_at_calibrated": phi_cal_lag1,
+                     "phi_calibrated_overlap30": phi_cal, "sim_mean_sample_lag1_at_calibrated": phi_cal_lag1,
                      "phi_ar1_reference": phi_ar1, "lag1_endpoint": lag1(x), "n": int(_finite(x).size),
                      "n_sims": plan.n_sims, "coverage_overlap30": cov30, "coverage_ar1_raw_lag1": cov1,
                      "coverage_threshold": COVERAGE_MIN,
@@ -1105,6 +1137,18 @@ def _git_head() -> str:
         return "unknown"
 
 
+def code_sha256(root: Path = SCRIPT_REPO) -> str:
+    """sha256 over the files that determine the cache: src/volsurface/**/*.py, scripts/run_design.py and
+    configs/candidates.yaml (sorted relative paths, each path then its bytes). Needs no git checkout."""
+    files = sorted([*(root / "src" / "volsurface").rglob("*.py"), root / "scripts" / "run_design.py",
+                    root / "configs" / "candidates.yaml"])
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.relative_to(root).as_posix().encode() + b"\0")
+        h.update(f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def _manifest_path(plan: Plan) -> Path:
     return plan.cache / "manifest.json"
 
@@ -1120,21 +1164,24 @@ def _write_manifest(plan: Plan, m: dict) -> None:
 
 
 def check_cache(plan: Plan, clear: bool = False) -> None:
-    """The cache must have been built by this git HEAD and this candidates.yaml; ``clear`` deletes it first."""
-    if clear and plan.cache.exists():
-        shutil.rmtree(plan.cache)
-        log(plan, f"cleared cache {plan.cache}")
-    want = {"git_head": _git_head(),
-            "candidates_sha256": hashlib.sha256(snapshot.CANDIDATES_PATH.read_bytes()).hexdigest()}
+    """The cache must have been built from this code (``code_sha256``; ``git_head`` is informational only).
+
+    ``clear`` deletes the cache and the outputs of the snapshots stage and everything that depends on it (they were
+    computed from the deleted hourly cache), so they are rebuilt rather than read against an empty cache.
+    """
+    if clear:
+        if plan.cache.exists():
+            shutil.rmtree(plan.cache)
+            log(plan, f"cleared cache {plan.cache}")
+        invalidate(plan, "snapshots", include_self=True)
+    code = code_sha256()
     have = _manifest(plan)
     if have:
-        bad = sorted(k for k in want if have.get(k) != want[k])
-        if bad:
-            raise RuntimeError(f"cache {plan.cache} does not match this run on {bad} (cache "
-                               f"{[have.get(k) for k in bad]}, now {[want[k] for k in bad]}); rerun with --clear-cache "
-                               "to delete it")
+        if have.get("code_sha256") != code:
+            raise RuntimeError(f"cache {plan.cache} was built from other code (code_sha256 {have.get('code_sha256')}, "
+                               f"now {code}); rerun with --clear-cache to delete it")
     else:
-        _write_manifest(plan, want)
+        _write_manifest(plan, {"code_sha256": code, "git_head_info": _git_head()})
 
 
 def stamp_hourly_cfg(plan: Plan, cfg: SnapshotCfg) -> None:
@@ -1145,14 +1192,27 @@ def stamp_hourly_cfg(plan: Plan, cfg: SnapshotCfg) -> None:
     _write_manifest(plan, {**m, "hourly_cfg": cfg_key(cfg)})
 
 
-def invalidate_after(plan: Plan, stage: str) -> None:
-    """Delete the outputs of every stage after ``stage`` (they depend on it, conservatively by order)."""
-    later = STAGES[STAGES.index(stage) + 1:]
-    for f in [f for s in later for f in OUTPUTS[s]] + ["dvol_investigation.md"]:
-        p = plan.out / f
-        if p.exists():
-            p.unlink()
-            log(plan, f"invalidated {f} (downstream of {stage})")
+def downstream(stage: str) -> list[str]:
+    """Stages that read ``stage``'s outputs, directly or transitively, in run order."""
+    out: set[str] = set()
+    todo = [stage]
+    while todo:
+        s = todo.pop()
+        for t, deps in DEPENDS.items():
+            if s in deps and t not in out:
+                out.add(t)
+                todo.append(t)
+    return [s for s in STAGES if s in out]
+
+
+def invalidate(plan: Plan, stage: str, include_self: bool = False) -> None:
+    """Delete the outputs of every stage downstream of ``stage`` (and its own with ``include_self``)."""
+    for st in ([stage] if include_self else []) + downstream(stage):
+        for f in OUTPUTS[st] + EXTRA_OUTPUTS.get(st, ()):
+            p = plan.out / f
+            if p.exists():
+                p.unlink()
+                log(plan, f"invalidated {f} (downstream of {stage})")
 
 
 RUNNERS = {"select": stage_select, "models": stage_models, "fwdsens": stage_fwdsens, "snapshots": stage_snapshots,
@@ -1190,7 +1250,7 @@ def main(currency: str = "BTC", smoke: bool = False, stages=None, force: bool = 
             log(plan, f"stage {st}: outputs exist, skipped")
             continue
         log(plan, f"stage {st}: start")
-        invalidate_after(plan, st)
+        invalidate(plan, st)
         RUNNERS[st](plan)
         log(plan, f"stage {st}: done")
     log(plan, "design run complete")

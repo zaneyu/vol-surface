@@ -132,7 +132,7 @@ def test_smoke_run_covers_every_stage_with_holdout_locked(locked, monkeypatch):
     assert np.isfinite(vrp["vrp"]).all() and (vrp["gap"].abs() < run_design.DVOL_GATE).all()
     assert (vrp["cfg"] == key).all() and (pd.read_csv(out / "snapshots_hourly.csv")["cfg"] == key).all()
     man = __import__("json").loads((out / "cache" / "BTC" / "manifest.json").read_text())
-    assert man["hourly_cfg"] == key and len(man["candidates_sha256"]) == 64 and man["git_head"]
+    assert man["hourly_cfg"] == key and man["code_sha256"] == run_design.code_sha256() and man["git_head_info"]
     hedge = pd.read_csv(out / "straddles_hedge.csv")
     assert (hedge["status"] == "ok").all() and len(hedge) == 3 * 6
     assert np.isfinite(hedge["funding_pnl_norm"]).all()
@@ -204,14 +204,41 @@ def test_selection_excludes_cfgs_scoring_on_fewer_than_95pct_of_hours():
     assert keep == ["a", "b", "c"] and best == "b" and len(run_design._common(df, keep)) == 95
 
 
-@pytest.mark.parametrize("phi", [0.3, 0.7])
-def test_calibrate_phi_recovers_planted_daily_ar1(phi):
-    e = np.random.default_rng(99).standard_normal(300_000)
-    target = run_design._overlap_lag1(phi, e, 30)
-    got, achieved = run_design.calibrate_phi(target)
-    assert got == pytest.approx(phi, abs=0.03) and achieved == pytest.approx(target, abs=1e-4)
-    assert run_design.calibrate_phi(0.5)[0] == 0.0  # below the phi = 0 value (~29/30): clipped to 0
-    assert run_design.calibrate_phi(float("nan"))[0] == 0.0
+@pytest.mark.parametrize("phi", [0.2, 0.6])
+def test_calibrate_phi_recovers_planted_phi_on_average(phi):
+    """Design-like series (n = 330 overlapping 30-day means of a daily AR(1)): the calibration of each one's SAMPLE
+    lag-1 recovers the planted phi on average (matching the population lag-1 instead understates it)."""
+    n, overlap = 330, 30
+    rng = np.random.default_rng(123)
+    got = []
+    for _ in range(40):
+        e = rng.standard_normal((1, run_design.PHI_CAL_BURN + n + overlap - 1))
+        z = run_design.lfilter([1.0], [1.0, -phi], e, axis=1)[0, run_design.PHI_CAL_BURN:]
+        m = pd.Series(z).rolling(overlap).mean().dropna().to_numpy()
+        got.append(run_design.calibrate_phi(run_design.lag1(m), n)[0])
+    assert np.mean(got) == pytest.approx(phi, abs=0.06)
+    assert run_design.calibrate_phi(0.5, n) == (0.0, pytest.approx(run_design.calibrate_phi(0.5, n)[1]))
+    assert run_design.calibrate_phi(float("nan"), n)[0] == 0.0
+
+
+def test_calibrate_phi_targets_sample_not_population_lag1():
+    n = 330
+    phi, achieved = run_design.calibrate_phi(0.97, n)
+    e = np.random.default_rng(0).standard_normal((1, run_design.PHI_CAL_BURN + 200_000))
+    assert run_design._mean_sample_lag1(phi, e, 30) > 0.97 + 0.005  # population lag-1 at that phi is higher
+    assert achieved == pytest.approx(0.97, abs=1e-6)
+
+
+def test_code_sha256_needs_no_git_and_tracks_content(tmp_path):
+    repo = Path(run_design.SCRIPT_REPO)
+    for rel in [*(p.relative_to(repo) for p in (repo / "src" / "volsurface").rglob("*.py")),
+                Path("scripts/run_design.py"), Path("configs/candidates.yaml")]:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes((repo / rel).read_bytes())
+    assert not (tmp_path / ".git").exists()
+    assert run_design.code_sha256(tmp_path) == run_design.code_sha256()
+    (tmp_path / "src" / "volsurface" / "ledger.py").write_text("# changed\n", encoding="utf-8")
+    assert run_design.code_sha256(tmp_path) != run_design.code_sha256()
 
 
 def test_cache_manifest_mismatch_refuses_unless_cleared(locked, tmp_path):
@@ -219,11 +246,21 @@ def test_cache_manifest_mismatch_refuses_unless_cleared(locked, tmp_path):
     run_design.check_cache(plan)
     m = __import__("json").loads((plan.cache / "manifest.json").read_text())
     (plan.cache / "junk.pkl").write_bytes(b"x")
-    (plan.cache / "manifest.json").write_text(__import__("json").dumps({**m, "git_head": "0" * 40}))
+    (plan.cache / "manifest.json").write_text(__import__("json").dumps({**m, "git_head_info": "other"}))
+    run_design.check_cache(plan)  # git HEAD is informational only
+    (plan.cache / "manifest.json").write_text(__import__("json").dumps({**m, "code_sha256": "0" * 64}))
     with pytest.raises(RuntimeError, match="clear-cache"):
         run_design.check_cache(plan)
+    plan.out.mkdir(parents=True, exist_ok=True)
+    for files in run_design.OUTPUTS.values():
+        for f in files:
+            (plan.out / f).write_text("x")
     run_design.check_cache(plan, clear=True)
     assert not (plan.cache / "junk.pkl").exists()
+    gone = {"snapshots", *run_design.downstream("snapshots")}
+    for st, files in run_design.OUTPUTS.items():
+        for f in files:
+            assert (plan.out / f).exists() == (st not in gone), f
     run_design.check_cache(plan)  # fresh manifest matches
     run_design.stamp_hourly_cfg(plan, run_design.SnapshotCfg(1, 5.0, True))
     with pytest.raises(RuntimeError, match="clear-cache"):
@@ -260,17 +297,60 @@ def test_stage_refuses_vrp_built_with_another_cfg(locked, tmp_path):
         run_design.main(smoke=True, stages=["power"], out=out)
 
 
-def test_running_a_stage_invalidates_downstream_outputs(locked, tmp_path):
+def test_stage_refuses_when_hourly_cache_manifest_lacks_cfg(locked, tmp_path):
+    out = tmp_path / "r"
+    plan = run_design.make_plan(smoke=True, out=out)
+    _prereqs(out, plan)  # snapshots_hourly.csv and vrp.csv stamped, but the (fresh) cache never built that cfg
+    with pytest.raises(RuntimeError, match="snapshots stage"):
+        run_design.main(smoke=True, stages=["power"], out=out)
+
+
+def test_dependency_map():
+    assert run_design.downstream("models") == [] and run_design.downstream("fwdsens") == []
+    assert run_design.downstream("select") == [s for s in run_design.STAGES if s != "select"]
+    assert run_design.downstream("var30") == ["gate", "hedge", "costs", "power", "inference", "terciles", "har",
+                                              "funding"]
+    assert run_design.downstream("costs") == ["funding"]
+    assert set(run_design.DEPENDS) == set(run_design.STAGES)
+
+
+@pytest.mark.parametrize("stage", ["var30", "models", "select"])
+def test_running_a_stage_invalidates_downstream_outputs(locked, tmp_path, stage):
     plan = run_design.make_plan(smoke=True, out=tmp_path / "r")
     plan.out.mkdir(parents=True)
     for files in run_design.OUTPUTS.values():
         for f in files:
             (plan.out / f).write_text("x")
-    run_design.invalidate_after(plan, "var30")
-    after = run_design.STAGES[run_design.STAGES.index("var30") + 1:]
+    run_design.invalidate(plan, stage)
+    after = run_design.downstream(stage)
     for st, files in run_design.OUTPUTS.items():
         for f in files:
             assert (plan.out / f).exists() == (st not in after), f
+
+
+def _hedge_df(ok_counts):
+    rows = []
+    starts = [pd.Timestamp("2025-01-01 08:00", tz=UTC) + pd.Timedelta(days=i) for i in range(100)]
+    for (kind, val), (n_ok, pnl) in ok_counts.items():
+        for i, s in enumerate(starts):
+            ok = i < n_ok
+            rows.append({"at": str(s), "rule_kind": kind, "rule_value": val, "status": "ok" if ok else "missing",
+                         "pnl_norm": pnl + 0.001 * (i % 5) if ok else float("nan")})
+    return pd.DataFrame(rows)
+
+
+def test_hedge_rules_exclusion_and_common_starts():
+    rules = [run_design.straddle.HedgeRule("interval", 1), run_design.straddle.HedgeRule("interval", 4),
+             run_design.straddle.HedgeRule("band", 0.1)]
+    df = _hedge_df({("interval", 1): (100, 0.10), ("interval", 4): (94, 0.50), ("band", 0.1): (96, 0.20)})
+    s, keep, common = run_design.rank_rules(df, rules)
+    assert keep == [rules[0], rules[2]] and len(common) == 96
+    r4 = s.set_index("rule_value").loc[4]
+    assert r4["excluded"] and np.isnan(r4["median_pnl_norm_common"])
+    assert s.loc[s["chosen"], "rule_kind"].tolist() == ["band"]
+    s, keep, common = run_design.rank_rules(_hedge_df({("interval", 1): (0, 0.1), ("interval", 4): (0, 0.1),
+                                                        ("band", 0.1): (0, 0.1)}), rules)
+    assert not common and not s["chosen"].any()
 
 
 def test_holdout_read_propagates_out_of_main(locked, tmp_path, monkeypatch):
