@@ -201,7 +201,7 @@ def test_split_of(d, exp): assert split_of(pd.Timestamp(d+" 08:00", tz="UTC")) =
   - H differs from `git log -1 --format=%H <unlock_commit>^ -- PREREGISTRATION.md`,
     the last prereg commit before the unlock.
   Later typo fixes to the prereg file therefore don't break CI. Add a test
-  with a temporary git repo covering four cases: same commit → 1, unlock
+  with a temporary git repo covering five cases: same commit → 1, unlock
   first → 1, correct order → 0, prereg edited after unlock → 0, and prereg
   edited (twice) before unlock → 0.
 - [ ] **Step 6: Write `ci.yml`.** Use `actions/checkout@v4` with
