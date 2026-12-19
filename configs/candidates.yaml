@@ -3,3 +3,7 @@
 window_h: [1, 3, 6]          # trailing trade window, hours
 weight_cap: [5, 20]          # cap on vega x recency weights, as a multiple of their median
 direction_aware: [true, false]  # equal buy/sell weight at two-sided strikes; one-sided strikes shifted toward mid
+# Straddle hedge-rule candidates (Task 15). interval: rehedge every h hours; band: rehedge when |coin delta| exceeds
+# the fraction x 2 coins (the straddle's gross notional). Always hedged at entry. Chosen on the design period (Task 16).
+hedge_interval_h: [1, 4, 24]
+hedge_band: [0.05, 0.1, 0.2]

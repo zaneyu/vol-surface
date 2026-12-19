@@ -102,6 +102,11 @@ def hedge_slippage_usd(contracts: float, currency: str, price: float, ticks: flo
     return ticks * spec["tick_usd"] * abs(contracts) * spec["contract_usd"] / price
 
 
+def perp_contract_usd(currency: str) -> float:
+    """USD face of one inverse perp contract (``configs/contracts.yaml``)."""
+    return float(_read_contracts(CONTRACTS_PATH)[f"{currency.upper()}-PERPETUAL"]["contract_usd"])
+
+
 def _first(x) -> float:
     return float(x[0] if isinstance(x, tuple) else x)
 

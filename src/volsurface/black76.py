@@ -5,9 +5,14 @@ USD price is per 1 unit of underlying; the coin premium (Deribit quoting) is ``p
 
 import numpy as np
 from scipy.optimize import brentq
-from scipy.stats import norm
+from scipy.special import ndtr  # standard normal CDF; same values as scipy.stats.norm.cdf, far less call overhead
 
 IV_LO, IV_HI = 1e-4, 10.0
+_INV_SQRT_2PI = 1.0 / np.sqrt(2.0 * np.pi)
+
+
+def _pdf(x):
+    return _INV_SQRT_2PI * np.exp(-0.5 * x * x)
 
 
 def _d1_d2(F, K, T, sigma):
@@ -21,9 +26,9 @@ def price_usd(F, K, T, sigma, kind):
     F, K, T, sigma = (np.asarray(x, dtype=float) for x in (F, K, T, sigma))
     d1, d2 = _d1_d2(F, K, T, sigma)
     if kind == "C":
-        out = F * norm.cdf(d1) - K * norm.cdf(d2)
+        out = F * ndtr(d1) - K * ndtr(d2)
     elif kind == "P":
-        out = K * norm.cdf(-d2) - F * norm.cdf(-d1)
+        out = K * ndtr(-d2) - F * ndtr(-d1)
     else:
         raise ValueError(f"kind must be 'C' or 'P', got {kind!r}")
     return out if out.ndim else float(out)
@@ -48,9 +53,9 @@ def greeks_usd(F, K, T, sigma, kind):
         raise ValueError(f"kind must be 'C' or 'P', got {kind!r}")
     F, K, T, sigma = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (F, K, T, sigma)))
     d1, d2 = _d1_d2(F, K, T, sigma)
-    pdf = norm.pdf(d1)
+    pdf = _pdf(d1)
     sqT = np.sqrt(T)
-    delta = norm.cdf(d1) if kind == "C" else norm.cdf(d1) - 1.0
+    delta = ndtr(d1) if kind == "C" else ndtr(d1) - 1.0
     vega = F * pdf * sqT
     return {
         "delta": delta,
