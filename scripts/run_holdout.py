@@ -65,6 +65,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import prereg_power as pp  # noqa: E402
 import run_design as rd  # noqa: E402  (puts src/ on sys.path)
 
 from volsurface import attribution, costs, instruments, mfiv, periods, stats, store, straddle  # noqa: E402
@@ -77,7 +78,7 @@ YEAR_S = 365 * 86400
 METHODS = ("stationary_bootstrap_lower", "nonoverlap_t_lower")
 ENDPOINTS = ("vrp", "straddle")
 FROZEN_FILES = ("selection_summary.csv", "hedge_rules.csv", "power.csv", "power_matched.csv", "inference.csv",
-                "dvol_terciles.csv", "dvol_gate.csv")
+                "dvol_terciles.csv", "dvol_gate.csv", "vrp.csv", "straddles_hedge.csv")
 COST_VARIANTS = ((0.0, 1), (2.0, 1), (1.0, 5))
 PROXY_LOOKBACK_DAYS = 7
 QUALIFIERS = ("BTC", "about two years", "about 22 independent 30-day windows", "retrospective holdout",
@@ -127,6 +128,7 @@ class Frozen:
     cuts: tuple  # (low/mid, mid/high) DVOL cuts
     design: dict  # endpoint -> in-sample design numbers (reported, not the target)
     sha256: dict
+    design_values: dict  # endpoint -> finite design values (size-corrected critical value only)
 
 
 def _sha(p: Path) -> str:
@@ -186,8 +188,8 @@ def load_frozen(design_dir: Path) -> Frozen:
         raise RuntimeError(f"frozen hedge rule {rule} is not in configs/candidates.yaml's grid")
     return Frozen(design_dir=design_dir, cfg=cfg, rule=rule, method=method, delta=delta, mde=mde,
                   mde_power_csv=mde_hac, n_holdout_power=int(power.at["vrp", "n_holdout"]), cuts=cuts,
-                  design=design,
-                  sha256={f: _sha(design_dir / f) for f in FROZEN_FILES})
+                  design=design, sha256={f: _sha(design_dir / f) for f in FROZEN_FILES},
+                  design_values={e: rd._finite(x) for e, x in pp.design_series(design_dir).items()})
 
 
 # ---------------------------------------------------------------------------------------------------- plan
@@ -315,6 +317,19 @@ def _decide(lower: float, mde: float, delta: float) -> tuple[str, str]:
         return "undetermined", str(e)
 
 
+def window_cols(x: pd.Series, design_values) -> dict:
+    """The non-overlap subsample actually used (every 30th calendar start, then missing ones dropped): m, window mean,
+    window sd, and the secondary size-corrected lower bound mean - crit sd / sqrt(m), crit =
+    prereg_power.size_corrected_crit(design values, m). Not used by decide()."""
+    w = pp.window_stats(x)
+    crit = pp.size_corrected_crit(design_values, w["m"])
+    lower = (w["window_mean"] - crit * w["window_sd"] / np.sqrt(w["m"])
+             if w["m"] >= 2 and np.isfinite(crit) else np.nan)
+    return {"m": w["m"], "window_mean": w["window_mean"], "window_sd": w["window_sd"], "crit_size_corrected": crit,
+            "lower_size_corrected": lower,
+            "lower_size_corrected_label": "secondary: iid-resampled design t critical value; not used by decide()"}
+
+
 def _describe(x) -> dict:
     a = rd._finite(x)
     return {"n": int(a.size), "mean": rd._mean(a), "median": rd._med(a), "sd": rd._sd(a),
@@ -385,6 +400,7 @@ def stage_endpoints(h: Holdout, fz: Frozen) -> None:
             "design_mean_in_sample": fz.design[name].get("mean", np.nan),
             "matched_vrp_mean": rd._mean(hedge.loc[hedge["status"] == "ok", "matched_vrp"])
             if name == "straddle" and len(hedge) else np.nan,
+            **window_cols(x, fz.design_values[name]),
             "note": OVERLAP_NOTE if name == "straddle" else ""})
         rd.log(h.plan, f"{name}: mean={rows[-1]['mean']:.6g} lower({method})={low[method]:.6g} "
                        f"mde={mde:.6g} delta={fz.delta[name]:.6g} -> {dec} {why}")
