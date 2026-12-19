@@ -1,0 +1,13 @@
+[Unit]
+Description=Deribit forward book recorder (vol-surface)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/vol-surface-recorder/record_books.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target
