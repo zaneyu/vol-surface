@@ -1,0 +1,5 @@
+tercile,cut_low_mid,cut_mid_high,cuts_source,n_days,vrp_n,vrp_mean,vrp_median,vrp_boot_lower_raw,straddle_n,straddle_pnl_norm_mean,straddle_pnl_norm_median,straddle_boot_lower_raw,label
+low,67.77,71.06666666666666,design (frozen),261,124,-0.04441657786124151,0.009782629735964388,-0.1169425683566656,134,-0.5307273277903098,-0.15529168761191492,-0.6920966759556028,"descriptive; raw one-sided 95% lower bounds, no multiplicity adjustment, no significance claim"
+mid,67.77,71.06666666666666,design (frozen),37,23,0.15059496008321036,0.19805428706442496,0.10918748832597257,15,-0.5649269745031382,-0.0258490755856995,-0.848302898285663,"descriptive; raw one-sided 95% lower bounds, no multiplicity adjustment, no significance claim"
+high,67.77,71.06666666666666,design (frozen),50,33,0.21334426674734155,0.24525447103096581,0.1673434879423029,27,0.05921494686365894,0.11971282463594507,0.022139195270308228,"descriptive; raw one-sided 95% lower bounds, no multiplicity adjustment, no significance claim"
+none,67.77,71.06666666666666,design (frozen),0,0,,,,0,,,,"descriptive; raw one-sided 95% lower bounds, no multiplicity adjustment, no significance claim"

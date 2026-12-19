@@ -1,0 +1,15 @@
+{
+ "data_end": "2026-12-19 00:00:00+00:00",
+ "design_dir": "/home/ubuntu/vol-surface/results/design",
+ "sha256": {
+  "dvol_gate.csv": "3b4584e7660057349576754a75f49722119ba557f0196bd608e1422e68e023df",
+  "dvol_terciles.csv": "52d10a3925b98c47c03179b3b3e33ae48e21bf8526c82bea5349f95798fb1f22",
+  "hedge_rules.csv": "776c3cb3e516563ebc54d4e7026bb799fbedefbb24d8e5175787847b6b6164fe",
+  "inference.csv": "a180ddfa33793f7ac6662d8056f8418138ff2db9efdee2f731ac27eaab134a73",
+  "power.csv": "bd2693f85e9fb222e7ab563a1622fe6bf9d864936f130cbb564ab4f64d81b931",
+  "power_matched.csv": "5434a492891c503992846886050d27ce2651d1dd9a781df35ed793d684df44b1",
+  "selection_summary.csv": "316f661afb86bcd57c01d3a442c3e8fa5c27bc8bcea80a2a49bdfa9fb665acf6",
+  "straddles_hedge.csv": "9f8373d7ec3759a69ec5375c81264c8ce0cb51e4b2d46eca48275b883beca0f0",
+  "vrp.csv": "3147a3a534bf018e5e5da71bb0d412e75bd57f52977fc60a377702df1f3e12dd"
+ }
+}

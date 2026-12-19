@@ -1,0 +1,2 @@
+n_gap,n_starts,median_gap,median_abs_gap,mean_gap,share_abs_gap_above_threshold,threshold,note
+180,348,2.2694299848934882,2.2694299848934882,2.3562733806813374,0.2388888888888889,3.0,gate applied on design only; holdout reported descriptively

@@ -1,0 +1,1473 @@
+[rbox] job 'volsurf-holdout' started 2026-12-19T09:16:23+00:00 in /home/ubuntu
+2026-12-19 09:16:25 [BTC] holdout run: smoke=False out=/home/ubuntu/vol-surface/results/holdout/BTC design=/home/ubuntu/vol-surface/results/design cfg=w1_c5_da rule=HedgeRule(kind='interval', value=24) methods={'vrp': 'nonoverlap_t_lower', 'straddle': 'nonoverlap_t_lower'} data_end=2026-12-19 00:00:00+00:00 holdout starts=348 forward starts=35 hours=9185
+2026-12-19 09:16:25 [BTC] stage snapshots: start
+2026-12-19 09:16:25 [BTC] snapshots: 9185 tasks on 4 process(es)
+2026-12-19 09:17:58 [BTC] snapshots: 459/9185
+2026-12-19 09:19:13 [BTC] snapshots: 918/9185
+2026-12-19 09:20:27 [BTC] snapshots: 1377/9185
+2026-12-19 09:22:02 [BTC] snapshots: 1836/9185
+2026-12-19 09:23:32 [BTC] snapshots: 2295/9185
+2026-12-19 09:24:56 [BTC] snapshots: 2754/9185
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:26:15 [BTC] snapshots: 3213/9185
+2026-12-19 09:27:28 [BTC] snapshots: 3672/9185
+2026-12-19 09:28:41 [BTC] snapshots: 4131/9185
+2026-12-19 09:29:56 [BTC] snapshots: 4590/9185
+2026-12-19 09:31:04 [BTC] snapshots: 5049/9185
+2026-12-19 09:32:11 [BTC] snapshots: 5508/9185
+2026-12-19 09:33:13 [BTC] snapshots: 5967/9185
+2026-12-19 09:34:16 [BTC] snapshots: 6426/9185
+2026-12-19 09:35:17 [BTC] snapshots: 6885/9185
+2026-12-19 09:36:20 [BTC] snapshots: 7344/9185
+2026-12-19 09:37:19 [BTC] snapshots: 7803/9185
+2026-12-19 09:38:20 [BTC] snapshots: 8262/9185
+2026-12-19 09:39:28 [BTC] snapshots: 8721/9185
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:40:38 [BTC] snapshots: 9180/9185
+2026-12-19 09:40:38 [BTC] snapshots: 9185/9185
+2026-12-19 09:40:39 [BTC] wrote snapshots_hourly.csv (9185 rows)
+2026-12-19 09:40:39 [BTC] stage snapshots: done
+2026-12-19 09:40:39 [BTC] stage var30: start
+2026-12-19 09:40:39 [BTC] var30: 348 tasks on 4 process(es)
+2026-12-19 09:40:41 [BTC] var30: 17/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 96 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-10 08:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:40:42 [BTC] var30: 34/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:40:42 [BTC] var30: 51/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC over 2026-02-10 08:00:00+00:00..2026-03-12 08:00:00+00:00: no close at or before start
+2026-12-19 09:40:42 [BTC] var30: 68/348
+2026-12-19 09:40:43 [BTC] var30: 85/348
+2026-12-19 09:40:43 [BTC] var30: 102/348
+2026-12-19 09:40:43 [BTC] var30: 119/348
+2026-12-19 09:40:44 [BTC] var30: 136/348
+2026-12-19 09:40:44 [BTC] var30: 153/348
+2026-12-19 09:40:44 [BTC] var30: 170/348
+2026-12-19 09:40:45 [BTC] var30: 187/348
+2026-12-19 09:40:45 [BTC] var30: 204/348
+2026-12-19 09:40:45 [BTC] var30: 221/348
+2026-12-19 09:40:46 [BTC] var30: 238/348
+2026-12-19 09:40:46 [BTC] var30: 255/348
+2026-12-19 09:40:47 [BTC] var30: 272/348
+2026-12-19 09:40:47 [BTC] var30: 289/348
+2026-12-19 09:40:47 [BTC] var30: 306/348
+2026-12-19 09:40:48 [BTC] var30: 323/348
+2026-12-19 09:40:48 [BTC] var30: 340/348
+2026-12-19 09:40:48 [BTC] var30: 348/348
+2026-12-19 09:40:49 [BTC] wrote vrp.csv (348 rows)
+2026-12-19 09:40:49 [BTC] stage var30: done
+2026-12-19 09:40:49 [BTC] stage hedge: start
+2026-12-19 09:40:49 [BTC] hedge: 348 tasks on 4 process(es)
+2026-12-19 09:41:07 [BTC] hedge: 17/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:41:25 [BTC] hedge: 34/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:41:34 [BTC] hedge: 51/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:41:52 [BTC] hedge: 68/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:42:00 [BTC] hedge: 85/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:42:14 [BTC] hedge: 102/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:42:22 [BTC] hedge: 119/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:42:35 [BTC] hedge: 136/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:43:00 [BTC] hedge: 153/348
+2026-12-19 09:43:07 [BTC] hedge: 170/348
+2026-12-19 09:43:19 [BTC] hedge: 187/348
+2026-12-19 09:43:26 [BTC] hedge: 204/348
+2026-12-19 09:43:48 [BTC] hedge: 221/348
+2026-12-19 09:43:58 [BTC] hedge: 238/348
+2026-12-19 09:44:05 [BTC] hedge: 255/348
+2026-12-19 09:44:11 [BTC] hedge: 272/348
+2026-12-19 09:44:37 [BTC] hedge: 289/348
+2026-12-19 09:44:43 [BTC] hedge: 306/348
+2026-12-19 09:44:49 [BTC] hedge: 323/348
+2026-12-19 09:45:06 [BTC] hedge: 340/348
+2026-12-19 09:45:21 [BTC] hedge: 348/348
+2026-12-19 09:45:22 [BTC] wrote straddles_hedge.csv (2088 rows)
+2026-12-19 09:45:22 [BTC] stage hedge: done
+2026-12-19 09:45:22 [BTC] stage costs: start
+2026-12-19 09:45:22 [BTC] costs: 348 tasks on 4 process(es)
+2026-12-19 09:45:32 [BTC] costs: 17/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:45:41 [BTC] costs: 34/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:45:48 [BTC] costs: 51/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:45:56 [BTC] costs: 68/348
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+2026-12-19 09:46:01 [BTC] costs: 85/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:46:10 [BTC] costs: 102/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:46:14 [BTC] costs: 119/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:46:21 [BTC] costs: 136/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:46:33 [BTC] costs: 153/348
+2026-12-19 09:46:38 [BTC] costs: 170/348
+2026-12-19 09:46:44 [BTC] costs: 187/348
+2026-12-19 09:46:48 [BTC] costs: 204/348
+2026-12-19 09:46:59 [BTC] costs: 221/348
+2026-12-19 09:47:05 [BTC] costs: 238/348
+2026-12-19 09:47:10 [BTC] costs: 255/348
+2026-12-19 09:47:13 [BTC] costs: 272/348
+2026-12-19 09:47:29 [BTC] costs: 289/348
+2026-12-19 09:47:31 [BTC] costs: 306/348
+2026-12-19 09:47:34 [BTC] costs: 323/348
+2026-12-19 09:47:43 [BTC] costs: 340/348
+2026-12-19 09:47:52 [BTC] costs: 348/348
+2026-12-19 09:47:52 [BTC] wrote straddles_costs.csv (1044 rows)
+2026-12-19 09:47:52 [BTC] stage costs: done
+2026-12-19 09:47:52 [BTC] stage endpoints: start
+2026-12-19 09:47:52 [BTC] vrp: mean=-0.00505877 lower(nonoverlap_t_lower)=-0.0275539 mde=0.0772175 delta=0.0242689 -> underpowered 
+2026-12-19 09:47:52 [BTC] straddle: mean=-0.0880304 lower(nonoverlap_t_lower)=-0.589576 mde=0.218548 delta=0.1 -> underpowered 
+2026-12-19 09:47:52 [BTC] wrote endpoints.csv (2 rows)
+2026-12-19 09:47:52 [BTC] stage endpoints: done
+2026-12-19 09:47:52 [BTC] stage descriptive: start
+2026-12-19 09:47:52 [BTC] wrote entry_gap.csv (185 rows)
+2026-12-19 09:47:52 [BTC] wrote entry_gap_summary.csv (1 rows)
+2026-12-19 09:47:53 [BTC] wrote grid.csv (9 rows)
+2026-12-19 09:47:53 [BTC] wrote terciles.csv (4 rows)
+2026-12-19 09:47:53 [BTC] wrote attribution.csv (17 rows)
+2026-12-19 09:47:53 [BTC] wrote dvol_gap_summary.csv (1 rows)
+2026-12-19 09:47:53 [BTC] stage descriptive: done
+2026-12-19 09:47:53 [BTC] stage har: start
+realized variance NaN for BTC_USDC: gap of 288 missing 5-minute bars from 2026-02-10 00:05:00+00:00 to 2026-02-11 00:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC over 2026-02-11 00:00:00+00:00..2026-02-12 00:00:00+00:00: no close at or before start
+2026-12-19 09:47:59 [BTC] wrote har_qlike.csv (348 rows)
+2026-12-19 09:47:59 [BTC] wrote har_summary.csv (1 rows)
+2026-12-19 09:47:59 [BTC] stage har: done
+2026-12-19 09:47:59 [BTC] stage forward: start
+2026-12-19 09:47:59 [BTC] forward var30: 35 tasks on 4 process(es)
+2026-12-19 09:48:01 [BTC] forward var30: 1/35
+2026-12-19 09:48:01 [BTC] forward var30: 2/35
+2026-12-19 09:48:01 [BTC] forward var30: 3/35
+2026-12-19 09:48:01 [BTC] forward var30: 4/35
+realized variance NaN for BTC_USDC: gap of 96 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-19 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 5/35
+realized variance NaN for BTC_USDC: gap of 384 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-20 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 6/35
+2026-12-19 09:48:01 [BTC] forward var30: 7/35
+realized variance NaN for BTC_USDC: gap of 672 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-21 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 8/35
+realized variance NaN for BTC_USDC: gap of 1248 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-23 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 9/35
+realized variance NaN for BTC_USDC: gap of 1536 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-24 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 10/35
+realized variance NaN for BTC_USDC: gap of 960 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-22 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 11/35
+realized variance NaN for BTC_USDC: gap of 1824 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-25 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 12/35
+realized variance NaN for BTC_USDC: gap of 2112 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-26 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 13/35
+realized variance NaN for BTC_USDC: gap of 2400 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-27 08:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 2688 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-28 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 14/35
+2026-12-19 09:48:01 [BTC] forward var30: 15/35
+realized variance NaN for BTC_USDC: gap of 3264 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-30 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 16/35
+realized variance NaN for BTC_USDC: gap of 2976 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-29 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 17/35
+realized variance NaN for BTC_USDC: gap of 4128 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-02 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 18/35
+realized variance NaN for BTC_USDC: gap of 3840 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-01 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 19/35
+realized variance NaN for BTC_USDC: gap of 3552 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-31 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 20/35
+realized variance NaN for BTC_USDC: gap of 4416 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-03 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 21/35
+realized variance NaN for BTC_USDC: gap of 4704 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-04 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 22/35
+realized variance NaN for BTC_USDC: gap of 4992 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-05 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 23/35
+realized variance NaN for BTC_USDC: gap of 5568 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-07 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 24/35
+realized variance NaN for BTC_USDC: gap of 5280 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-06 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 25/35
+realized variance NaN for BTC_USDC: gap of 5856 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-08 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 26/35
+realized variance NaN for BTC_USDC: gap of 6432 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-10 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 27/35
+realized variance NaN for BTC_USDC: gap of 6720 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-11 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 28/35
+realized variance NaN for BTC_USDC: gap of 6144 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-09 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 29/35
+realized variance NaN for BTC_USDC: gap of 7584 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-14 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 30/35
+realized variance NaN for BTC_USDC: gap of 7008 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-12 08:00:00+00:00 (limit 3)
+realized variance NaN for BTC_USDC: gap of 7872 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-15 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 31/35
+2026-12-19 09:48:01 [BTC] forward var30: 32/35
+realized variance NaN for BTC_USDC: gap of 7296 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-13 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 33/35
+realized variance NaN for BTC_USDC: gap of 8160 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-16 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 34/35
+realized variance NaN for BTC_USDC: gap of 8448 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-17 08:00:00+00:00 (limit 3)
+2026-12-19 09:48:01 [BTC] forward var30: 35/35
+2026-12-19 09:48:02 [BTC] wrote forward_vrp.csv (35 rows)
+2026-12-19 09:48:02 [BTC] forward straddles: 35 tasks on 4 process(es)
+2026-12-19 09:48:04 [BTC] forward straddles: 1/35
+2026-12-19 09:48:04 [BTC] forward straddles: 2/35
+2026-12-19 09:48:04 [BTC] forward straddles: 3/35
+2026-12-19 09:48:04 [BTC] forward straddles: 4/35
+2026-12-19 09:48:04 [BTC] forward straddles: 5/35
+2026-12-19 09:48:04 [BTC] forward straddles: 6/35
+2026-12-19 09:48:04 [BTC] forward straddles: 7/35
+2026-12-19 09:48:04 [BTC] forward straddles: 8/35
+2026-12-19 09:48:04 [BTC] forward straddles: 9/35
+2026-12-19 09:48:04 [BTC] forward straddles: 10/35
+2026-12-19 09:48:04 [BTC] forward straddles: 11/35
+2026-12-19 09:48:04 [BTC] forward straddles: 12/35
+2026-12-19 09:48:04 [BTC] forward straddles: 13/35
+2026-12-19 09:48:04 [BTC] forward straddles: 14/35
+2026-12-19 09:48:04 [BTC] forward straddles: 15/35
+2026-12-19 09:48:04 [BTC] forward straddles: 16/35
+2026-12-19 09:48:04 [BTC] forward straddles: 17/35
+2026-12-19 09:48:04 [BTC] forward straddles: 18/35
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:48:05 [BTC] forward straddles: 19/35
+2026-12-19 09:48:05 [BTC] forward straddles: 20/35
+2026-12-19 09:48:05 [BTC] forward straddles: 21/35
+2026-12-19 09:48:05 [BTC] forward straddles: 22/35
+2026-12-19 09:48:05 [BTC] forward straddles: 23/35
+2026-12-19 09:48:05 [BTC] forward straddles: 24/35
+2026-12-19 09:48:05 [BTC] forward straddles: 25/35
+2026-12-19 09:48:05 [BTC] forward straddles: 26/35
+2026-12-19 09:48:05 [BTC] forward straddles: 27/35
+2026-12-19 09:48:05 [BTC] forward straddles: 28/35
+2026-12-19 09:48:05 [BTC] forward straddles: 29/35
+2026-12-19 09:48:05 [BTC] forward straddles: 30/35
+2026-12-19 09:48:05 [BTC] forward straddles: 31/35
+2026-12-19 09:48:05 [BTC] forward straddles: 32/35
+2026-12-19 09:48:05 [BTC] forward straddles: 33/35
+2026-12-19 09:48:05 [BTC] forward straddles: 34/35
+2026-12-19 09:48:05 [BTC] forward straddles: 35/35
+2026-12-19 09:48:05 [BTC] wrote forward_straddles.csv (35 rows)
+2026-12-19 09:48:07 [BTC] wrote forward_quotes.csv (17 rows)
+2026-12-19 09:48:07 [BTC] wrote forward_summary.csv (1 rows)
+2026-12-19 09:48:07 [BTC] stage forward: done
+2026-12-19 09:48:07 [BTC] stage summary: start
+2026-12-19 09:48:07 [BTC] wrote summary.json: primary=underpowered secondary=underpowered
+2026-12-19 09:48:07 [BTC] stage summary: done
+2026-12-19 09:48:07 [BTC] holdout run complete
+2026-12-19 09:48:09 [ETH] holdout run: smoke=False out=/home/ubuntu/vol-surface/results/holdout/ETH design=/home/ubuntu/vol-surface/results/design/eth cfg=w1_c5_da rule=HedgeRule(kind='band', value=0.05) methods={'vrp': 'nonoverlap_t_lower', 'straddle': 'nonoverlap_t_lower'} data_end=2026-12-19 00:00:00+00:00 holdout starts=348 forward starts=35 hours=9185
+2026-12-19 09:48:09 [ETH] stage snapshots: start
+2026-12-19 09:48:09 [ETH] snapshots: 9185 tasks on 4 process(es)
+2026-12-19 09:49:16 [ETH] snapshots: 459/9185
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:50:09 [ETH] snapshots: 918/9185
+2026-12-19 09:51:05 [ETH] snapshots: 1377/9185
+2026-12-19 09:52:11 [ETH] snapshots: 1836/9185
+2026-12-19 09:53:08 [ETH] snapshots: 2295/9185
+2026-12-19 09:54:08 [ETH] snapshots: 2754/9185
+2026-12-19 09:55:02 [ETH] snapshots: 3213/9185
+2026-12-19 09:55:55 [ETH] snapshots: 3672/9185
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:56:49 [ETH] snapshots: 4131/9185
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/.venv/lib/python3.12/site-packages/pandas/core/arraylike.py:438: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 09:57:36 [ETH] snapshots: 4590/9185
+2026-12-19 09:58:14 [ETH] snapshots: 5049/9185
+2026-12-19 09:58:50 [ETH] snapshots: 5508/9185
+2026-12-19 09:59:26 [ETH] snapshots: 5967/9185
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:00:03 [ETH] snapshots: 6426/9185
+2026-12-19 10:00:43 [ETH] snapshots: 6885/9185
+2026-12-19 10:01:28 [ETH] snapshots: 7344/9185
+2026-12-19 10:02:06 [ETH] snapshots: 7803/9185
+2026-12-19 10:02:47 [ETH] snapshots: 8262/9185
+2026-12-19 10:03:32 [ETH] snapshots: 8721/9185
+2026-12-19 10:04:13 [ETH] snapshots: 9180/9185
+2026-12-19 10:04:13 [ETH] snapshots: 9185/9185
+2026-12-19 10:04:14 [ETH] wrote snapshots_hourly.csv (9185 rows)
+2026-12-19 10:04:14 [ETH] stage snapshots: done
+2026-12-19 10:04:14 [ETH] stage var30: start
+2026-12-19 10:04:14 [ETH] var30: 348 tasks on 4 process(es)
+2026-12-19 10:04:17 [ETH] var30: 17/348
+2026-12-19 10:04:17 [ETH] var30: 34/348
+2026-12-19 10:04:17 [ETH] var30: 51/348
+2026-12-19 10:04:18 [ETH] var30: 68/348
+2026-12-19 10:04:18 [ETH] var30: 85/348
+2026-12-19 10:04:19 [ETH] var30: 102/348
+2026-12-19 10:04:19 [ETH] var30: 119/348
+2026-12-19 10:04:19 [ETH] var30: 136/348
+2026-12-19 10:04:20 [ETH] var30: 153/348
+2026-12-19 10:04:20 [ETH] var30: 170/348
+2026-12-19 10:04:20 [ETH] var30: 187/348
+2026-12-19 10:04:21 [ETH] var30: 204/348
+2026-12-19 10:04:21 [ETH] var30: 221/348
+2026-12-19 10:04:21 [ETH] var30: 238/348
+2026-12-19 10:04:22 [ETH] var30: 255/348
+2026-12-19 10:04:22 [ETH] var30: 272/348
+2026-12-19 10:04:23 [ETH] var30: 289/348
+2026-12-19 10:04:23 [ETH] var30: 306/348
+2026-12-19 10:04:23 [ETH] var30: 323/348
+2026-12-19 10:04:23 [ETH] var30: 340/348
+2026-12-19 10:04:23 [ETH] var30: 348/348
+2026-12-19 10:04:24 [ETH] wrote vrp.csv (348 rows)
+2026-12-19 10:04:24 [ETH] stage var30: done
+2026-12-19 10:04:24 [ETH] stage hedge: start
+2026-12-19 10:04:24 [ETH] hedge: 348 tasks on 4 process(es)
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:04:38 [ETH] hedge: 17/348
+2026-12-19 10:04:53 [ETH] hedge: 34/348
+2026-12-19 10:05:00 [ETH] hedge: 51/348
+2026-12-19 10:05:11 [ETH] hedge: 68/348
+2026-12-19 10:05:24 [ETH] hedge: 85/348
+2026-12-19 10:05:34 [ETH] hedge: 102/348
+2026-12-19 10:05:40 [ETH] hedge: 119/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:05:50 [ETH] hedge: 136/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:06:11 [ETH] hedge: 153/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:06:18 [ETH] hedge: 170/348
+2026-12-19 10:06:25 [ETH] hedge: 187/348
+2026-12-19 10:06:32 [ETH] hedge: 204/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:06:48 [ETH] hedge: 221/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:06:56 [ETH] hedge: 238/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:06:59 [ETH] hedge: 255/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:07:04 [ETH] hedge: 272/348
+2026-12-19 10:07:28 [ETH] hedge: 289/348
+2026-12-19 10:07:36 [ETH] hedge: 306/348
+2026-12-19 10:07:39 [ETH] hedge: 323/348
+2026-12-19 10:07:56 [ETH] hedge: 340/348
+2026-12-19 10:08:08 [ETH] hedge: 348/348
+2026-12-19 10:08:08 [ETH] wrote straddles_hedge.csv (2088 rows)
+2026-12-19 10:08:08 [ETH] stage hedge: done
+2026-12-19 10:08:08 [ETH] stage costs: start
+2026-12-19 10:08:08 [ETH] costs: 348 tasks on 4 process(es)
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:08:16 [ETH] costs: 17/348
+2026-12-19 10:08:25 [ETH] costs: 34/348
+2026-12-19 10:08:29 [ETH] costs: 51/348
+2026-12-19 10:08:35 [ETH] costs: 68/348
+2026-12-19 10:08:42 [ETH] costs: 85/348
+2026-12-19 10:08:49 [ETH] costs: 102/348
+2026-12-19 10:08:52 [ETH] costs: 119/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:08:57 [ETH] costs: 136/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:09:08 [ETH] costs: 153/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:09:13 [ETH] costs: 170/348
+2026-12-19 10:09:16 [ETH] costs: 187/348
+2026-12-19 10:09:21 [ETH] costs: 204/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:09:28 [ETH] costs: 221/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:09:32 [ETH] costs: 238/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:09:35 [ETH] costs: 255/348
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+/home/ubuntu/vol-surface/src/volsurface/forward.py:105: RuntimeWarning: divide by zero encountered in log
+  bs = np.array([np.log(p[1] / perp_px) / p[0] for p in pts])
+2026-12-19 10:09:38 [ETH] costs: 272/348
+2026-12-19 10:09:51 [ETH] costs: 289/348
+2026-12-19 10:09:56 [ETH] costs: 306/348
+2026-12-19 10:09:57 [ETH] costs: 323/348
+2026-12-19 10:10:07 [ETH] costs: 340/348
+2026-12-19 10:10:13 [ETH] costs: 348/348
+2026-12-19 10:10:13 [ETH] wrote straddles_costs.csv (1044 rows)
+2026-12-19 10:10:13 [ETH] stage costs: done
+2026-12-19 10:10:13 [ETH] stage endpoints: start
+2026-12-19 10:10:13 [ETH] vrp: mean=0.0277577 lower(nonoverlap_t_lower)=-0.267738 mde=0.154985 delta=0.0518682 -> underpowered 
+2026-12-19 10:10:13 [ETH] straddle: mean=-0.44314 lower(nonoverlap_t_lower)=-1.95428 mde=0.282448 delta=0.1 -> underpowered 
+2026-12-19 10:10:13 [ETH] wrote endpoints.csv (2 rows)
+2026-12-19 10:10:13 [ETH] stage endpoints: done
+2026-12-19 10:10:13 [ETH] stage descriptive: start
+2026-12-19 10:10:13 [ETH] wrote entry_gap.csv (176 rows)
+2026-12-19 10:10:13 [ETH] wrote entry_gap_summary.csv (1 rows)
+2026-12-19 10:10:14 [ETH] wrote grid.csv (9 rows)
+2026-12-19 10:10:14 [ETH] wrote terciles.csv (4 rows)
+2026-12-19 10:10:14 [ETH] wrote attribution.csv (17 rows)
+2026-12-19 10:10:14 [ETH] wrote dvol_gap_summary.csv (1 rows)
+2026-12-19 10:10:14 [ETH] stage descriptive: done
+2026-12-19 10:10:14 [ETH] stage har: start
+2026-12-19 10:10:20 [ETH] wrote har_qlike.csv (348 rows)
+2026-12-19 10:10:20 [ETH] wrote har_summary.csv (1 rows)
+2026-12-19 10:10:20 [ETH] stage har: done
+2026-12-19 10:10:20 [ETH] stage forward: start
+2026-12-19 10:10:20 [ETH] forward var30: 35 tasks on 4 process(es)
+2026-12-19 10:10:22 [ETH] forward var30: 1/35
+2026-12-19 10:10:22 [ETH] forward var30: 2/35
+2026-12-19 10:10:22 [ETH] forward var30: 3/35
+2026-12-19 10:10:22 [ETH] forward var30: 4/35
+realized variance NaN for ETH_USDC: gap of 96 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-19 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 5/35
+realized variance NaN for ETH_USDC: gap of 384 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-20 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 6/35
+2026-12-19 10:10:22 [ETH] forward var30: 7/35
+realized variance NaN for ETH_USDC: gap of 672 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-21 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 8/35
+realized variance NaN for ETH_USDC: gap of 960 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-22 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 9/35
+realized variance NaN for ETH_USDC: gap of 1248 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-23 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 10/35
+realized variance NaN for ETH_USDC: gap of 1536 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-24 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 11/35
+realized variance NaN for ETH_USDC: gap of 2112 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-26 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 12/35
+realized variance NaN for ETH_USDC: gap of 2400 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-27 08:00:00+00:00 (limit 3)
+realized variance NaN for ETH_USDC: gap of 1824 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-25 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 13/35
+2026-12-19 10:10:22 [ETH] forward var30: 14/35
+realized variance NaN for ETH_USDC: gap of 2688 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-28 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 15/35
+realized variance NaN for ETH_USDC: gap of 2976 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-29 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 16/35
+realized variance NaN for ETH_USDC: gap of 3264 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-30 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 17/35
+realized variance NaN for ETH_USDC: gap of 3552 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2026-12-31 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 18/35
+realized variance NaN for ETH_USDC: gap of 3840 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-01 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 19/35
+realized variance NaN for ETH_USDC: gap of 4128 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-02 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 20/35
+realized variance NaN for ETH_USDC: gap of 4416 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-03 08:00:00+00:00 (limit 3)
+realized variance NaN for ETH_USDC: gap of 4704 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-04 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 21/35
+2026-12-19 10:10:22 [ETH] forward var30: 22/35
+realized variance NaN for ETH_USDC: gap of 5280 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-06 08:00:00+00:00 (limit 3)
+realized variance NaN for ETH_USDC: gap of 4992 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-05 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 23/35
+2026-12-19 10:10:22 [ETH] forward var30: 24/35
+realized variance NaN for ETH_USDC: gap of 5856 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-08 08:00:00+00:00 (limit 3)
+realized variance NaN for ETH_USDC: gap of 5568 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-07 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 25/35
+2026-12-19 10:10:22 [ETH] forward var30: 26/35
+realized variance NaN for ETH_USDC: gap of 6432 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-10 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 27/35
+realized variance NaN for ETH_USDC: gap of 6144 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-09 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 28/35
+realized variance NaN for ETH_USDC: gap of 6720 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-11 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 29/35
+realized variance NaN for ETH_USDC: gap of 7008 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-12 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 30/35
+realized variance NaN for ETH_USDC: gap of 7296 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-13 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 31/35
+realized variance NaN for ETH_USDC: gap of 8160 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-16 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 32/35
+realized variance NaN for ETH_USDC: gap of 7584 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-14 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 33/35
+realized variance NaN for ETH_USDC: gap of 7872 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-15 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 34/35
+realized variance NaN for ETH_USDC: gap of 8448 missing 5-minute bars from 2026-12-19 00:05:00+00:00 to 2027-01-17 08:00:00+00:00 (limit 3)
+2026-12-19 10:10:22 [ETH] forward var30: 35/35
+2026-12-19 10:10:22 [ETH] wrote forward_vrp.csv (35 rows)
+2026-12-19 10:10:22 [ETH] forward straddles: 35 tasks on 4 process(es)
+2026-12-19 10:10:24 [ETH] forward straddles: 1/35
+2026-12-19 10:10:24 [ETH] forward straddles: 2/35
+2026-12-19 10:10:24 [ETH] forward straddles: 3/35
+2026-12-19 10:10:24 [ETH] forward straddles: 4/35
+2026-12-19 10:10:24 [ETH] forward straddles: 5/35
+2026-12-19 10:10:24 [ETH] forward straddles: 6/35
+2026-12-19 10:10:24 [ETH] forward straddles: 7/35
+2026-12-19 10:10:24 [ETH] forward straddles: 8/35
+2026-12-19 10:10:24 [ETH] forward straddles: 9/35
+2026-12-19 10:10:24 [ETH] forward straddles: 10/35
+2026-12-19 10:10:24 [ETH] forward straddles: 11/35
+2026-12-19 10:10:24 [ETH] forward straddles: 12/35
+2026-12-19 10:10:24 [ETH] forward straddles: 13/35
+2026-12-19 10:10:24 [ETH] forward straddles: 14/35
+2026-12-19 10:10:24 [ETH] forward straddles: 15/35
+2026-12-19 10:10:25 [ETH] forward straddles: 16/35
+2026-12-19 10:10:25 [ETH] forward straddles: 17/35
+2026-12-19 10:10:25 [ETH] forward straddles: 18/35
+2026-12-19 10:10:25 [ETH] forward straddles: 19/35
+2026-12-19 10:10:25 [ETH] forward straddles: 20/35
+2026-12-19 10:10:25 [ETH] forward straddles: 21/35
+2026-12-19 10:10:25 [ETH] forward straddles: 22/35
+2026-12-19 10:10:25 [ETH] forward straddles: 23/35
+2026-12-19 10:10:25 [ETH] forward straddles: 24/35
+2026-12-19 10:10:25 [ETH] forward straddles: 25/35
+2026-12-19 10:10:25 [ETH] forward straddles: 26/35
+2026-12-19 10:10:25 [ETH] forward straddles: 27/35
+2026-12-19 10:10:25 [ETH] forward straddles: 28/35
+2026-12-19 10:10:25 [ETH] forward straddles: 29/35
+2026-12-19 10:10:25 [ETH] forward straddles: 30/35
+2026-12-19 10:10:25 [ETH] forward straddles: 31/35
+2026-12-19 10:10:25 [ETH] forward straddles: 32/35
+2026-12-19 10:10:25 [ETH] forward straddles: 33/35
+2026-12-19 10:10:25 [ETH] forward straddles: 34/35
+2026-12-19 10:10:25 [ETH] forward straddles: 35/35
+2026-12-19 10:10:26 [ETH] wrote forward_straddles.csv (35 rows)
+2026-12-19 10:10:27 [ETH] wrote forward_quotes.csv (16 rows)
+2026-12-19 10:10:27 [ETH] wrote forward_summary.csv (1 rows)
+2026-12-19 10:10:27 [ETH] stage forward: done
+2026-12-19 10:10:27 [ETH] stage summary: start
+2026-12-19 10:10:27 [ETH] wrote summary.json: primary=underpowered secondary=underpowered
+2026-12-19 10:10:27 [ETH] stage summary: done
+2026-12-19 10:10:27 [ETH] holdout run complete
+[rbox] exit=0 2026-12-19T10:10:27+00:00

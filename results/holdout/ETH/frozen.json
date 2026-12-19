@@ -1,0 +1,15 @@
+{
+ "data_end": "2026-12-19 00:00:00+00:00",
+ "design_dir": "/home/ubuntu/vol-surface/results/design/eth",
+ "sha256": {
+  "dvol_gate.csv": "a2c19de2ce2ed538ae0ad0c6064c4632f21d34b0454903a40565e7fe0f4ee473",
+  "dvol_terciles.csv": "fe20d1dea62169d6bba195ae64a112c346f4f0ce92a1c4028ab362703c17a12f",
+  "hedge_rules.csv": "15b07cad75001089123e9170826b01c05c48336f84562d3b130797e1ac9d22ff",
+  "inference.csv": "2ba4c3079a2e070a6301f1f69b645af686cb05705c0e9d022890fe31a6c181d8",
+  "power.csv": "1e4d36d3a163771d305760130fa31a7865dd01d83b1bb3d286469716861750b4",
+  "power_matched.csv": "ddcffafc0d2be4c18468d6b15dbb9cbfe687b746891cf9d5064556c1b8de60a2",
+  "selection_summary.csv": "13b7db739c073989f9ce029da3957259ffd7f4a4649340d9a7c65bd9041d3f4a",
+  "straddles_hedge.csv": "42ccaf6a24ba7a137b58bd293e1314b841d5ef9d3e9e74bf074aec92e3d0ed2f",
+  "vrp.csv": "188a33db2708da0a3ca1b41fd0a005c08cdac49894149c820bd316d36bbc6896"
+ }
+}
