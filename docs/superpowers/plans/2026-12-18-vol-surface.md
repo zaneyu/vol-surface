@@ -106,7 +106,7 @@ Each item's test is added to the owning task below and marked *(RF1)*–*(RF5)*.
 ## File structure
 
 ```
-pyproject.toml  README.md  PREREGISTRATION.md  RESULTS.md  data_manifest_design.json  data_manifest_holdout.json
+pyproject.toml  README.md  PREREGISTRATION.md  RESULTS.md  data_manifest_{design,gap,holdout,forward}.json
 configs/contracts.yaml  configs/fees.yaml  configs/candidates.yaml
 src/volsurface/
   periods.py      # split constants + HoldoutLocked + check_access()
@@ -115,7 +115,7 @@ src/volsurface/
   deribit.py      # HTTP client: retry/backoff, rate limit
   download.py     # paginated trades, candles, DVOL, delivery prices → parquet + manifest
   store.py        # the ONLY reader of parquet; enforces the lock
-  forward.py      # quarterly future / parity / basis interpolation
+  forward.py      # dated future / parity / basis interpolation
   svi.py          # raw SVI fit + Durrleman g(k) + calendar check
   ssvi.py         # constrained SSVI fit
   sabr.py  spline.py
@@ -198,10 +198,12 @@ def test_split_of(d, exp): assert split_of(pd.Timestamp(d+" 08:00", tz="UTC")) =
   exits 1 if `HOLDOUT_UNLOCK` is tracked and either of these holds:
   - H is not a strict ancestor of the commit that first added
     `HOLDOUT_UNLOCK`;
-  - H differs from the first commit that added `PREREGISTRATION.md`.
+  - H differs from `git log -1 --format=%H <unlock_commit>^ -- PREREGISTRATION.md`,
+    the last prereg commit before the unlock.
   Later typo fixes to the prereg file therefore don't break CI. Add a test
   with a temporary git repo covering four cases: same commit → 1, unlock
-  first → 1, correct order → 0, prereg edited after unlock → 0.
+  first → 1, correct order → 0, prereg edited after unlock → 0, and prereg
+  edited (twice) before unlock → 0.
 - [ ] **Step 6: Write `ci.yml`.** Use `actions/checkout@v4` with
   `fetch-depth: 0` and Python 3.13 and run
   `pip install -e ".[dev]"`, then `ruff check src tests scripts`, then
@@ -318,8 +320,7 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
     - The columns are the API fields, plus `block_trade_id` and `combo_id`
       (nullable), plus the parsed `expiry`, `strike` and `opt_kind`.
     - The same layout is used for `candles/{instrument}/{day}.parquet` at
-      1-minute resolution (instruments: the perp, `{C}_USDC`, and every
-      quarterly future alive that day), `dvol/{currency}/{day}.parquet`
+      1-minute resolution (instruments: the perp, `{C}_USDC`, and every dated future (day, week, month) alive that day), `dvol/{currency}/{day}.parquet`
       hourly, and `delivery/{currency}/{day}.parquet`. Every split (design, gap,
     holdout, forward) gets its own manifest.
   - `download.write_manifest(root: Path, split: str) -> Path` writes
@@ -327,7 +328,10 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
   - The store is the only reader:
     - `store.load_trades(currency, start, end, outcome_end=None) -> pd.DataFrame`;
     - `store.load_candles(instrument, start, end)`;
-    - `store.load_dvol(currency, start, end)`;
+        - `store.load_dvol(currency, start, end)`;
+    - `store.load_funding(currency, start, end)`, from
+      `get_funding_rate_history` stored as `funding/{currency}/{day}.parquet`
+      and downloaded in `download.run`;
     - `store.load_delivery(currency, start, end)`, filtered by delivery date
       and partitioned by split like everything else.
     Every loader calls `check_access(start, outcome_end or end)` first. *(RF5)*
@@ -361,11 +365,11 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
 - [ ] **Step 4:** Run the tests. Expected: PASS.
 - [ ] **Step 5: Run the full download on remote-box**, in the background via
   `rbox bg`. Cover 2024-11-20 to 2026-12-18 for BTC and ETH: option trades,
-  perp and quarterly futures trades for the forward fallback, candles, DVOL
+  perp and dated-futures trades for the forward fallback, candles, DVOL
   and delivery prices.
   - Then run `find_seq_gaps` over everything and write
     `results/data_gaps.csv`.
-  - Then write both manifests.
+  - Then write all four manifests (design, gap, holdout, forward).
   - Expected: the job log ends with per-split trade counts. A gap count above
     0.1% of trades is investigated before continuing.
 - [ ] **Step 6: Commit** the code, the manifests and `results/data_gaps.csv`.
@@ -393,7 +397,9 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
     1-minute closes at `at` (any settlement period, matched to the option
     expiry by date), the perp close, and parity over trades in [at − 1h, at].
     Tasks 10, 15 and 16 all call this.
-  - `forward.sensitivity(snap, bump=0.01) -> pd.DataFrame`. It gives the IV
+  - `forward.sensitivity(at, trades, cfg: SnapshotCfg, bump=0.01) -> pd.DataFrame`.
+    It rebuilds the snapshot via `snapshot.build` with F scaled by
+    1 ± bump. It gives the IV
     shift per expiry and moneyness bucket when F is bumped by ±1%, which is
     the spec's sensitivity table.
   - `forward.iv_field_discrepancy(trades, curve) -> pd.Series`. For each
@@ -475,9 +481,9 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
     within 10%.
   - `test_fitted_surface_has_no_numeric_arbitrage`: zero violations on k in
     [−1.5, 1.5] at 301 points.
-  - `test_checker_flags_hand_built_bad_ssvi`: ρ = −0.9, η = 3.0, γ = 0.5
-    and θ = 0.05, which breaks η(1+|ρ|) ≤ 2. Expected: butterfly
-    violations > 0.
+  - `test_checker_flags_hand_built_bad_ssvi`: ρ = −0.9, η = 3.0, γ = 0.5 and θ = 0.05. This was checked numerically on
+    k ∈ [−1.5, 1.5] at 301 points: 44 points have g < −1e-10, and min g is
+    about −0.457. Expected: violations ≥ 40.
   - `test_analytic_derivatives_match_finite_difference`: h = 1e-5, rel tol
     1e-4.
 - [ ] **Steps 2-5:** Run the tests (FAIL), implement, run the tests (PASS),
@@ -620,14 +626,15 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
 
 **Interfaces:**
 - Produces:
-  - `realized.rv(candles_1m: pd.DataFrame, start, end) -> float`. It
+  - `realized.rv(instrument: str, start, end) -> float`. It loads through
+    `store.load_candles(instrument, start, end)`, so the lock applies with
+    `outcome_end=end`. It delegates to `realized._rv_from_frame(candles_1m,
+    start, end)`, which the planted tests use. The frame helper
     resamples closes to 5-minute bars on a fixed UTC grid, sums squared log
     returns and annualizes ×365/days.
     - Missing 5-minute bars are forward-filled only if 3 or fewer are
       consecutive; beyond that it returns NaN, with the gap logged
       *(RF1-style)*.
-    - It reads through `store.load_candles`, whose lock checks
-      `outcome_end=end`.
   - `realized.daily_rv(candles, days) -> pd.Series`.
   - `realized.har_fit(daily_rv) -> params` and
     `realized.har_forecast(params, history, horizon=30) -> float`.
@@ -728,7 +735,8 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
 **Files:** Create `src/volsurface/straddle.py`, `tests/test_straddle.py`
 
 **Interfaces:**
-- Consumes: Tasks 5, 9, 10, 11 and 14, plus `store.load_delivery`.
+- Consumes: Tasks 5, 9, 10, 11 (`mfiv.variance_at`), 12 (`realized.rv`)
+  and 14, plus `store.load_delivery`.
 - Produces:
   - `straddle.pick_expiry(at, listed_expiries) -> pd.Timestamp | None`, the
     first with 21 ≤ T ≤ 35 days, else `None` *(RF2)*.
@@ -737,7 +745,8 @@ def test_greeks_match_finite_differences(): ...   # bump F by 1e-4·F, sigma by 
     mult·`costs.proxy_lookup(...)` per leg;
     premium in USD. It includes `nearest_trade_gap` (vs the nearest trade
     `price` within ±1h, or NaN).
-  - `straddle.run(at, rule: HedgeRule, mult: float, snapshots: Callable[[ts], Snapshot]) -> Result`.
+  - `straddle.run(at, rule: HedgeRule, mult: float, snapshots: Callable[[pd.Timestamp], Snapshot], curves: Callable[[pd.Timestamp], Callable], proxy_df: pd.DataFrame) -> Result`.
+    `curves` is `functools.partial(forward.curve_at, currency=...)`.
     - It reads with `outcome_end=expiry`.
     - `HedgeRule` is `("interval", hours ∈ {1,4,24})` or
       `("band", delta_frac)`; the band candidates are in
