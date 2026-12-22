@@ -182,3 +182,24 @@ def test_curve_at_passes_min_node_T(data, monkeypatch):
     b1 = np.log(100_700.0 / 100_000.0) / _T(E1)
     assert np.log(keep(mid)[0] / 100_000.0) / _T(mid) > b1 * 1.5  # pulled up by the 1-day node
     assert np.log(drop(mid)[0] / 100_000.0) / _T(mid) == pytest.approx(b1, rel=1e-12)
+
+
+def test_curve_inputs_skips_zero_filled_candles_of_an_untraded_future(data):
+    """Deribit reports close = 0 for a newly listed future until its first print; 0 is not a price."""
+    at = pd.Timestamp("2025-03-03 08:00", tz="UTC")
+    ms = int(at.timestamp() * 1000)
+    _write_candles(data, "design", "BTC-PERPETUAL", "2025-03-03", [(ms - 60_000, 100_000.0)])
+    _write_candles(data, "design", "BTC-28MAR25", "2025-03-03", [(ms - 120_000, 0.0), (ms - 60_000, 0.0)])
+    _write_candles(data, "design", "BTC-27JUN25", "2025-03-03", [(ms - 60_000, 102_000.0)])
+    fut, perp, parity = forward.curve_inputs(at, "BTC")
+    assert fut == {E2: 102_000.0} and perp == 100_000.0 and parity == {}
+    F, src = forward.curve_at(at, "BTC")(E1)
+    assert src == "interp" and 100_000.0 < F < 102_000.0
+
+
+def test_curve_inputs_zero_perp_is_no_perp(data):
+    at = pd.Timestamp("2025-03-03 08:00", tz="UTC")
+    ms = int(at.timestamp() * 1000)
+    _write_candles(data, "design", "BTC-PERPETUAL", "2025-03-03", [(ms - 60_000, 0.0)])
+    with pytest.raises(ValueError, match="no BTC-PERPETUAL candle"):
+        forward.curve_inputs(at, "BTC")

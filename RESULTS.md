@@ -92,9 +92,10 @@ either endpoint changed.
 `summary.json` records the git head. It does not: the run happened on a
 rsynced copy with no `.git`, so `git_head` is `"unknown"`. What is recorded
 is `code_sha256_run_design` = `f937df2f…` and the `run_holdout.py` sha256
-`8147056f…`. Both equal the values recomputed from the committed HEAD files
-(`src/volsurface/**/*.py`, `scripts/run_design.py`, `configs/candidates.yaml`;
-and `scripts/run_holdout.py`).
+`8147056f…`. Both equal the values recomputed from the files at commit
+`cfd8cfa` (`src/volsurface/**/*.py`, `scripts/run_design.py`,
+`configs/candidates.yaml`; and `scripts/run_holdout.py`). The zero-price fix
+below edits `src/`, so HEAD now gives a different `code_sha256`.
 
 **Repair checks.** After the repair, `download finalize` was re-run and
 `manifests/data_manifest_holdout.json` was refreshed. The three entries
@@ -104,6 +105,36 @@ new script `scripts/check_candles.py` checks that every `{CUR}_USDC` and
 `{CUR}-PERPETUAL` candle file has 1,440 rows (parquet metadata only) across
 the design, gap, holdout and forward splits, for BTC and ETH. It found 3,036
 files, none with a different row count.
+
+### Bug found after the holdout: zero futures prices
+
+Deribit fills a newly listed future's candles with 0 until its first trade.
+The forward curve took that 0 as a price. It is fixed in
+`forward._last_close`, with tests, and `scripts/audit_zero_forwards.py`
+measures the damage. The audit is post hoc. It rebuilds only the affected
+hours and does not re-run any endpoint; the numbers above are the original
+run's.
+
+- **Design period:** no hour affected, BTC or ETH.
+- **BTC holdout and forward period:** 16 of 9,185 hours used a zero price (15
+  on 2026-04-11 and 12, one on 2026-12-05). Another 23 hours on 2026-04-12
+  used a spread proxy built from a bad curve. The largest change in 30-day
+  implied vol in any of them is 0.02 vol points.
+- **Primary VRP:** none of its window starts is affected. The descriptive
+  daily mean includes one affected start (2026-04-12), whose implied vol moves
+  by 0.00001 vol points.
+- **Primary straddle:** one of its 12 windows (start 2026-03-31) had one
+  rebalance in an affected hour. The option delta there moves by 1.4e-7.
+- **All 185 BTC straddles:** 15 had one affected rebalance. The largest delta
+  change is 4e-5.
+- **ETH (descriptive):** 64 hours, plus 63 through the proxy. Largest changes:
+  0.04 vol points, and 7e-5 in delta. The three straddles that started in an
+  affected hour paid the same entry spread before and after the fix.
+
+The damage is small because a print whose forward is 0 has no implied vol, so
+the filters dropped it: the cost was up to two lost expiries in an hour, not a
+wrong surface. The hourly hedge rules and the attribution also read these
+hours and were not recomputed. Tables: `results/audit_zero_forwards/`.
 
 ## Surface construction (design period, in-sample)
 

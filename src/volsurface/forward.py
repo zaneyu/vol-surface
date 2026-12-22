@@ -121,10 +121,14 @@ def forward_curve(at, future_px: dict, perp_px: float, parity: dict,
 
 
 def _last_close(candles: pd.DataFrame, at: pd.Timestamp) -> float | None:
-    """Close of the last 1-minute candle that has fully closed by ``at`` (start + 60 s <= at): no look-ahead."""
+    """Close of the last 1-minute candle that has fully closed by ``at`` (start + 60 s <= at): no look-ahead.
+
+    Candles with a non-positive or missing close are skipped: Deribit zero-fills a newly listed future until its first
+    print, and 0 is not a price.
+    """
     if candles.empty:
         return None
-    c = candles[candles["timestamp"] + 60_000 <= int(at.timestamp() * 1000)]
+    c = candles[(candles["timestamp"] + 60_000 <= int(at.timestamp() * 1000)) & (candles["close"] > 0)]
     return float(c.sort_values("timestamp")["close"].iloc[-1]) if len(c) else None
 
 
