@@ -3,15 +3,23 @@
 Deribit BTC/ETH option volatility surfaces fitted to two years of trade
 prints, and a pre-registered test of the variance risk premium.
 
-**Headline:** the test is **underpowered**. On a retrospective, guarded BTC
-holdout (window starts 2025-12-01 to 2026-11-13), the one-sided 95% lower
-bound on the mean 30-day variance risk premium is −0.083 in variance units,
-against a minimum detectable effect of 0.077 and a pre-registered δ of
-0.024. A delta-hedged short ATM straddle gives the same answer. Two years of
-Deribit history (about 22 independent 30-day windows) cannot settle the
-premium question. See [RESULTS.md](RESULTS.md) for the full results and
-limitations, and [PREREGISTRATION.md](PREREGISTRATION.md) for what was
-frozen before the holdout was unlocked.
+**Question.** The variance risk premium here is 30-day implied variance minus the variance then realized. Positive
+means that options priced in more variance than happened, so a seller of variance was paid for bearing the risk.
+
+**Finding.** On the BTC holdout (window starts 2025-12-01 to 2026-11-13) the premium is **about zero**: -0.002 in
+variance units, the mean of 10 non-overlapping windows. The one-sided 95% bounds are -0.083 below and +0.080 above.
+So the data show no premium in either direction, and they do not show that it is zero: a premium of up to about 0.08
+(about 7 vol points at 50% vol), or a loss of similar size, is still possible. Averaged over all 315 daily starts it was
+-0.024 (design period: +0.015).
+
+![BTC implied and realized variance, and their difference, by daily start](figures/vrp_timeseries.png)
+
+The pre-registered label is **underpowered**: the minimum detectable effect (0.077) is larger than the pre-registered δ
+(0.024). A delta-hedged short ATM straddle gets the same label. It lost 0.250 of its premium on average over the 12
+non-overlapping starts the test uses, and 0.087 over all 185 straddles. Two years of Deribit history (about 22
+independent 30-day windows) cannot settle the question. The holdout is retrospective: guarded, not blind. See
+[RESULTS.md](RESULTS.md) for the full results and limitations, and [PREREGISTRATION.md](PREREGISTRATION.md) for what
+was frozen before the holdout was unlocked.
 
 What the project contains:
 - **Surface construction.**
@@ -25,9 +33,10 @@ What the project contains:
 - **30-day implied variance**, built like the VIX from the SSVI surface. It
   is checked against Deribit's DVOL: median gap +1.3 vol points.
 - **Delta-hedged short straddles** priced in coin on Deribit's inverse
-  contracts. They use six hedge rules, cost sensitivity, and a
-  Greek-by-Greek P&L attribution (delta, gamma, theta, vega, vanna, volga,
-  carry, residual).
+  contracts, with six hedge rules and cost sensitivity. A Greek-by-Greek
+  P&L split is computed too, but on the holdout it does not explain the P&L:
+  large terms cancel and the unexplained residual is larger than the result
+  (see RESULTS.md).
 - **Holdout discipline.**
   - The loader refuses holdout reads until `HOLDOUT_UNLOCK` exists, and CI
     checks that the unlock was committed after the pre-registration.

@@ -7,7 +7,8 @@
 variance risk premium is at or below 0, and the minimum detectable effect is
 above the pre-registered effect size δ. Two years of Deribit history cannot
 settle whether BTC options carry a variance risk premium. The project
-therefore stands on its surface-construction and hedging-mechanics results.
+therefore stands on its surface-construction and hedging-mechanics results,
+not on the straddle's Greek attribution, which fails on the holdout (below).
 
 The secondary endpoint, the delta-hedged short ATM straddle, gives the same
 answer: **underpowered**.
@@ -30,13 +31,23 @@ Qualifiers that apply to every number here:
 - straddle P&L is a model-price backtest at 1× an estimated spread.
 
 The point estimates are no better than the design period's. The daily-mean
-VRP was −0.024 on the holdout against +0.015 on design. The holdout
-straddle lost a quarter of its premium per window on average, against a
-design (in-sample) gain. The data are consistent with no premium, and with
-a premium up to about 0.08 in variance units (about 8 vol points at 50%
-vol): the one-sided 95% upper bound on the mean, window mean + t(0.95, 9) ·
-sd/√m over the 10 holdout windows (`results/holdout/BTC/summary.json`), is
-+0.080. They do not separate the two.
+VRP was −0.024 on the holdout against +0.015 on design.
+
+The holdout straddle figure depends on which starts are counted. The
+pre-registered endpoint takes every 30th calendar start from 2025-12-01, so
+that the straddles do not overlap: 12 straddles, mean −0.250 of premium.
+All 185 holdout straddles (frozen 24 h rule, overlapping 21- to 35-fold)
+average −0.087, with a median of +0.084. The 12 are a subset of the 185, so
+this is a difference of sampling, not of P&L. With a standard deviation of
+0.65, the mean of 12 has a standard error of about 0.19, which is more than
+the 0.16 between the two figures. The design period (in-sample) shows a gain
+on both counts (+0.137 on its windows, +0.070 over all starts).
+
+The data are consistent with no premium, and with a premium up to about 0.08
+in variance units (about 7 vol points at 50% vol): the one-sided 95% upper
+bound on the mean, window mean + t(0.95, 9) · sd/√m over the 10 holdout
+windows (`results/holdout/BTC/summary.json`), is +0.080. They do not separate
+the two.
 
 ## How the result was reached
 
@@ -179,24 +190,36 @@ above DVOL, which is built from Deribit's mid prices.
   bound is +0.036. A higher premium when implied vol is high fits the
   literature, but it is one of many raw intervals here and is not a claim.
 - **Hedge rules** (holdout, all six; descriptive): mean `pnl_norm` ranges
-  from −0.153 (hourly) to −0.087 (24 h, the frozen rule). Every rule loses
+  from −0.153 (hourly) to −0.087 (24 h, the frozen rule), over all 185
+  straddles, not the 12 of the endpoint (see the verdict). Every rule loses
   on average on the holdout. Hourly hedging costs USD 686 in fees per
   straddle against 190 at 24 h.
 - **Costs:** 0×, 1× and 2× the spread proxy and 5-tick hedge slippage move
   mean `pnl_norm` by less than 0.005 (0× is −0.085, 1× −0.087) (see the proxy limitation below).
-- **Attribution** (holdout means, as a fraction of premium):
-  - theta +0.53, vega +0.49 and hedge +0.47;
-  - against volga −0.88, gamma −0.51 and delta −0.47;
-  - the residual is +0.25. It is the same under every hedge rule (mean
-    0.2481 under all six; the delta, gamma, theta, vega, vanna and volga
-    means are identical across rules too), because `attribution.step`
-    computes it per hour and per option and the hedge never enters it. It
-    probably comes from third-order terms in the hourly forward and vol moves,
-    the final step to intrinsic value at expiry, and
-    hour-to-hour jumps in the 1-hour-window SSVI marks, which would inflate
-    volga (−0.88) as well. The per-straddle CSV holds only sums over the
-    life of each straddle, so the residual with the last hour excluded
-    cannot be computed from the committed outputs and was not.
+- **Attribution: on the holdout it does not explain the P&L.** Holdout means
+  over all 185 straddles (24 h rule), as a fraction of premium:
+  - theta +0.53, vega +0.49 and hedge +0.46;
+  - against volga −0.88, gamma −0.51 and delta −0.48;
+  - vanna +0.08, and an unexplained residual of +0.25;
+  - the net result, after fees and small terms, is −0.087.
+
+  Volga alone is ten times the net result and the residual is nearly three
+  times it. In the worst straddle (start 2026-08-30, −3.59) volga is −8.0 and
+  the residual +4.2. The terms add up to the P&L by construction, so that
+  agreement says nothing about whether the split means anything. A
+  second-order expansion with a residual this large should not be read as
+  saying why the straddle lost. The design period behaves much better (volga
+  −0.14, residual +0.02).
+  - The residual is the same under every hedge rule (mean 0.2481 under all
+    six; the delta, gamma, theta, vega, vanna and volga means are identical
+    across rules too), because `attribution.step` computes it per hour and per
+    option and the hedge never enters it. It probably comes from third-order
+    terms in the hourly forward and vol moves, the final step to intrinsic
+    value at expiry, and hour-to-hour jumps in the 1-hour-window SSVI marks,
+    which would inflate volga as well. None of this was tested. The
+    per-straddle CSV holds only sums over the life of each straddle, so the
+    residual with the last hour excluded cannot be computed from the committed
+    outputs and was not.
 - **HAR-RV vs implied variance** as a 30-day forecast, QLIKE on 315 common
   days: the means are close (0.172 HAR vs 0.176 implied). By median the
   implied variance is better (0.060 vs 0.091).
