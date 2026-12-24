@@ -43,6 +43,12 @@ this is a difference of sampling, not of P&L. With a standard deviation of
 the 0.16 between the two figures. The design period (in-sample) shows a gain
 on both counts (+0.137 on its windows, +0.070 over all starts).
 
+**Post hoc:** nine of the 185 straddles, two of them among the 12, were sold
+far too cheaply because of a flaw in the surface past its last fitted expiry.
+Without them the means are −0.032 (10 windows) and +0.001 (176 straddles), and
+the decision is still "underpowered". See "Flaw found after the holdout: flat
+theta" below.
+
 The data are consistent with no premium, and with a premium up to about 0.08
 in variance units (about 7 vol points at 50% vol): the one-sided 95% upper
 bound on the mean, window mean + t(0.95, 9) · sd/√m over the 10 holdout
@@ -147,6 +153,80 @@ the filters dropped it: the cost was up to two lost expiries in an hour, not a
 wrong surface. The hourly hedge rules and the attribution also read these
 hours and were not recomputed. Tables: `results/audit_zero_forwards/`.
 
+### Flaw found after the holdout: flat theta past the last fitted expiry
+
+`SSVIParams.theta_at` holds total variance θ flat past the hour's last fitted
+expiry, so implied vol falls as 1/√T there. A straddle on such an expiry is
+sold too cheaply. The check below is post hoc: it was made after the holdout
+was read and was not pre-registered. It re-runs nothing. The pre-registered
+results above stand as published and the code is unchanged.
+
+**Which entries.** Of the 185 BTC holdout straddles, 9 were sold at an entry
+vol below 75% of DVOL (22% to 62%). The cutoff is post hoc, but the next
+lowest entry is at 88%, so any cutoff between 62% and 88% picks the same nine.
+All nine are `no_bracket` days in `vrp.csv` (no pair of fitted expiries around
+30 days). The CSVs do not record the last fitted expiry, so the cause is
+inferred from that and from the code. Three of the nine have a trade in the
+same option within an hour of entry, and the model sold at about half the
+traded price or less each time.
+
+| start | days to expiry | entry vol / DVOL | `pnl_norm` |
+|---|---|---|---|
+| 2026-02-21 | 34 | 56% | −0.599 |
+| 2026-03-01 (endpoint window) | 26 | 47% | −0.682 |
+| 2026-05-03 | 26 | 62% | −0.237 |
+| 2026-05-30 (endpoint window) | 27 | 41% | −2.006 |
+| 2026-05-31 | 26 | 62% | −0.987 |
+| 2026-07-26 | 33 | 37% | −2.896 |
+| 2026-08-02 | 26 | 39% | −2.684 |
+| 2026-08-30 | 26 | 22% | −3.590 |
+| 2026-10-25 | 33 | 32% | −2.588 |
+
+**Effect on the BTC straddle.**
+
+| `pnl_norm`, 24 h rule | as published | without the nine |
+|---|---|---|
+| mean over all starts | −0.087 (185) | +0.001 (176) |
+| mean of the non-overlapping windows | −0.250 (12) | −0.032 (10) |
+| one-sided 95% t lower bound | −0.589 | −0.220 |
+| matched MDE | 0.219 | 0.243 |
+| decision | underpowered | underpowered |
+
+So most of the published straddle loss comes from nine mispriced entries, and
+it should not be read as evidence that selling BTC straddles lost money. The
+right-hand column is not a corrected result: it drops the nine starts instead
+of repricing them.
+
+**What else it touches.**
+- **Primary VRP: not affected.** `var30` needs a fitted expiry on each side of
+  30 days, so it never reads θ past the last one. The nine days have no VRP
+  value.
+- **Hedge rules.** Without the nine, the six means range from −0.073 (hourly)
+  to +0.001 (24 h). The other five rules still lose on average.
+- **Attribution.** Volga goes from −0.88 to −0.80 and the residual from +0.25
+  to +0.22, so the split still does not explain the P&L.
+- **Same-tenor VRP.** The mean goes from −0.029 to −0.021.
+- **Entry gap.** The mean goes from −2.6% to −0.2% of leg premium.
+- **Design period.** No BTC entry of 174 is below 75% of DVOL (the lowest is
+  81%).
+- **ETH (descriptive) is hit harder.** 36 of 176 holdout entries are below 75%
+  of DVOL, including 4 of the 12 windows, and all 36 are `no_bracket` days.
+  Without them the mean goes from −0.443 to −0.043, the window mean from
+  −1.008 to −0.045 (8 windows) and the lower bound from −1.954 to −0.176; still
+  underpowered. ETH has no clear gap at the cutoff (the next entry is at 78%),
+  so its count depends on the 75%. On design, 5 of 174 ETH entries are below
+  it, including 1 window.
+
+**Not measured.** The same flaw can misprice the hourly marks and hedge deltas
+of any straddle in an hour whose fit stops short of its expiry. The committed
+CSVs do not show those hours.
+
+`python scripts/check_flat_theta.py` prints the entries, means and bounds from
+the committed CSVs, and `tests/test_check_flat_theta.py` pins the numbers in
+this section. The sibling project options-mm found the same behaviour on its
+design data and stopped using the surface past the fitted range (its design
+spec, "Design-period amendments", item A).
+
 ## Surface construction (design period, in-sample)
 
 | model | median OOS IV RMSE | median mark-IV RMSE | butterfly violations | calendar violations |
@@ -233,7 +313,9 @@ above DVOL, which is built from Deribit's mid prices.
 
 ETH holdout VRP and straddle are both "underpowered" by the same rule:
 - VRP: m = 6, window mean −0.031, lower bound −0.268;
-- straddle: m = 12, window mean −1.008, lower bound −1.954.
+- straddle: m = 12, window mean −1.008, lower bound −1.954. Four of the 12
+  windows were sold far too cheaply (post hoc, see "Flaw found after the
+  holdout: flat theta").
 
 ETH's chain is thinner than BTC's. On 145 of 348 holdout starts the fitted
 surface has no pair of expiries bracketing 30 days, against 51 of 330 on
@@ -252,6 +334,12 @@ design. The ETH VRP rests on 180 days.
   cost about 0.014 more `pnl_norm` per straddle. That does not change any
   decision, because the straddle's lower bound is −0.59, but "1× estimated
   spread" understates execution cost for a quote-taker.
+- **Flat θ past the last fitted expiry (found after the holdout).** Implied
+  vol falls as 1/√T there, so 9 of 185 BTC straddles and 36 of 176 ETH
+  straddles were sold below 75% of DVOL. This biases the straddle results
+  towards a loss. The VRP endpoint is not affected. The code is not fixed and
+  the published numbers are the original run's (see "Flaw found after the
+  holdout: flat theta").
 - **Retrospective holdout.** It was guarded by the loader and CI and
   pre-registered, but it is not blind.
 - **Two years.** About 22 independent 30-day windows in total. The

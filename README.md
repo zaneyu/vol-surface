@@ -16,10 +16,18 @@ So the data show no premium in either direction, and they do not show that it is
 
 The pre-registered label is **underpowered**: the minimum detectable effect (0.077) is larger than the pre-registered δ
 (0.024). A delta-hedged short ATM straddle gets the same label. It lost 0.250 of its premium on average over the 12
-non-overlapping starts the test uses, and 0.087 over all 185 straddles. Two years of Deribit history (about 22
-independent 30-day windows) cannot settle the question. The holdout is retrospective: guarded, not blind. See
+non-overlapping starts the test uses, and 0.087 over all 185 straddles (most of it from a pricing flaw, below). Two
+years of Deribit history (about 22 independent 30-day windows) cannot settle the question. The holdout is
+retrospective: guarded, not blind. See
 [RESULTS.md](RESULTS.md) for the full results and limitations, and [PREREGISTRATION.md](PREREGISTRATION.md) for what
 was frozen before the holdout was unlocked.
+
+**Known flaw, found after the holdout.** The surface holds total variance flat past the last fitted expiry, so implied
+vol is too low there. Nine of the 185 BTC straddles, two of them among the 12, were sold below 75% of DVOL because of it.
+Without those nine the mean goes from -0.250 to -0.032 on the non-overlapping starts and from -0.087 to +0.001 over all
+starts. The label stays underpowered, and the variance premium above is not affected. This check is post hoc: the
+pre-registered results are unchanged and the code is not fixed. ETH is hit harder (36 of 176). See "Flaw found after the
+holdout: flat theta" in [RESULTS.md](RESULTS.md); `python scripts/check_flat_theta.py` reproduces the numbers.
 
 What the project contains:
 - **Surface construction.**
